@@ -17,6 +17,8 @@ export interface OverlayWindow {
   setFocusable(enabled: boolean): void
   isFocusable(): boolean
   setSkipTaskbar(skip: boolean): void
+  /** Pin above other windows at the highest level; the default `floating` level loses to fullscreen apps. */
+  setAlwaysOnTop(flag: boolean, level: 'screen-saver'): void
   show(): void
   hide(): void
   isVisible(): boolean
@@ -65,12 +67,14 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
     if (!control) {
       const position = initialControlPosition(deps.primaryDisplay(), CONTROL_SIZE.width)
       control = deps.createWindow('control', overlayWindowOptions('control', state, position))
+      control.setAlwaysOnTop(true, 'screen-saver')
       control.loadRoute(ROUTES.control)
       windows.control = control
     }
     let chat = live('chat')
     if (!chat) {
       chat = deps.createWindow('chat', overlayWindowOptions('chat', state))
+      chat.setAlwaysOnTop(true, 'screen-saver')
       chat.loadRoute(ROUTES.chat)
       windows.chat = chat
       anchorChat()
@@ -79,6 +83,8 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
   }
 
   function showWithoutFlash(window: OverlayWindow): void {
+    // Windows can drop topmost order across hide/show, so assert it again before each show.
+    window.setAlwaysOnTop(true, 'screen-saver')
     if (deps.platform === 'darwin') {
       window.show()
       return

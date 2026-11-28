@@ -245,6 +245,7 @@ async function main(): Promise<void> {
       setFocusable: (enabled) => win.setFocusable(enabled),
       isFocusable: () => win.isFocusable(),
       setSkipTaskbar: (skip) => win.setSkipTaskbar(skip),
+      setAlwaysOnTop: (flag, level) => win.setAlwaysOnTop(flag, level),
       show: () => win.showInactive(),
       hide: () => win.hide(),
       isVisible: () => win.isVisible(),
