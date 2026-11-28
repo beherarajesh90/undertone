@@ -27,6 +27,7 @@ class FakeWindow implements OverlayWindow {
   setFocusable(enabled: boolean) { this.focusable = enabled; this.calls.push(`focusable:${enabled}`) }
   isFocusable() { return this.focusable }
   setSkipTaskbar(skip: boolean) { this.calls.push(`skipTaskbar:${skip}`) }
+  setAlwaysOnTop(flag: boolean, level: 'screen-saver') { this.calls.push(`top:${flag}:${level}`) }
   show() { this.visible = true; this.calls.push('show') }
   hide() { this.visible = false; this.calls.push('hide') }
   isVisible() { return this.visible }
@@ -62,6 +63,17 @@ describe('createOverlayManager', () => {
     expect(windows.chat?.routes).toEqual(['/chat'])
     expect(windows.control?.bounds).toMatchObject({ x: 800, y: 25, ...CONTROL_SIZE })
     expect(windows.chat?.bounds).toMatchObject({ x: 690, y: 81, width: CHAT_WIDTH, height: 140 })
+  })
+
+  it('raises both windows to the screen-saver level on create and again before each show', () => {
+    const { manager, windows, state } = setup()
+    manager.update(state({ showChat: true }))
+    for (const kind of ['control', 'chat']) {
+      const calls = windows[kind]!.calls
+      expect(calls[0]).toBe('top:true:screen-saver')
+      expect(calls.indexOf('top:true:screen-saver', 1)).toBeGreaterThan(-1)
+      expect(calls.lastIndexOf('top:true:screen-saver')).toBeLessThan(calls.indexOf('show'))
+    }
   })
 
   it('applies content protection to both windows from state', () => {
