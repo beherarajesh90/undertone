@@ -1,6 +1,7 @@
 import type { AppState } from '@shared/state'
-import { chatAnchorFor, clampToWorkArea, initialControlPosition, type DisplayLike, type Point, type Rect } from './geometry'
+import { chatAnchorFor, clampToWorkArea, initialControlPosition, type DisplayLike, type Point, type Rect, type Size } from './geometry'
 import {
+  CHAT_MIN_HEIGHT,
   CHAT_WIDTH,
   CONTROL_SIZE,
   chatHeightFor,
@@ -23,7 +24,11 @@ export interface OverlayWindow {
   hide(): void
   isVisible(): boolean
   getBounds(): Rect
-  setPosition(x: number, y: number): void
+  /**
+   * Moves and sizes in one call. Never move with a bare position: on Windows at fractional DPI scaling,
+   * Electron rounds the size up on every `setPosition`, so a dragged window grows without limit.
+   */
+  setBounds(rect: Rect): void
   setSize(width: number, height: number): void
   setOpacity(value: number): void
   isDestroyed(): boolean
@@ -56,6 +61,8 @@ const ROUTES: Record<OverlayKind, string> = { control: '/control', chat: '/chat'
 
 export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
   const windows: Record<OverlayKind, OverlayWindow | null> = { control: null, chat: null }
+  /** The size each window should have. Moves use it, because a window's reported size may have drifted. */
+  const sizes: Record<OverlayKind, Size> = { control: CONTROL_SIZE, chat: { width: CHAT_WIDTH, height: CHAT_MIN_HEIGHT } }
 
   const live = (kind: OverlayKind): OverlayWindow | null => {
     const w = windows[kind]
@@ -66,6 +73,7 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
     let control = live('control')
     if (!control) {
       const position = initialControlPosition(deps.primaryDisplay(), CONTROL_SIZE.width)
+      sizes.control = { width: state.controlWidth, height: CONTROL_SIZE.height }
       control = deps.createWindow('control', overlayWindowOptions('control', state, position))
       control.setAlwaysOnTop(true, 'screen-saver')
       control.loadRoute(ROUTES.control)
@@ -73,6 +81,7 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
     }
     let chat = live('chat')
     if (!chat) {
+      sizes.chat = { width: CHAT_WIDTH, height: chatHeightFor(state) }
       chat = deps.createWindow('chat', overlayWindowOptions('chat', state))
       chat.setAlwaysOnTop(true, 'screen-saver')
       chat.loadRoute(ROUTES.chat)
@@ -114,18 +123,19 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
     const chat = live('chat')
     if (!control || !chat) return
     const current = chat.getBounds()
-    const anchored = chatAnchorFor(control.getBounds(), { width: current.width, height: current.height })
+    const anchored = chatAnchorFor({ ...control.getBounds(), ...sizes.control }, sizes.chat)
     const target = clampToWorkArea(anchored, deps.displayMatching(anchored))
-    if (target.x !== current.x || target.y !== current.y) chat.setPosition(target.x, target.y)
+    if (target.x !== current.x || target.y !== current.y) chat.setBounds(target)
   }
 
   function placeControl(point: Point): void {
     const control = live('control')
     if (!control) return
     const bounds = control.getBounds()
-    const wanted = { ...bounds, ...point }
+    // Callers may pass a full rect (the 'moved' event does); only its position counts.
+    const wanted = { ...sizes.control, x: point.x, y: point.y }
     const clamped = clampToWorkArea(wanted, deps.displayMatching(wanted))
-    if (clamped.x !== bounds.x || clamped.y !== bounds.y) control.setPosition(clamped.x, clamped.y)
+    if (clamped.x !== bounds.x || clamped.y !== bounds.y) control.setBounds(clamped)
     anchorChat()
   }
 
@@ -138,13 +148,13 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
       syncFocus(control, state)
       syncFocus(chat, state)
 
-      const height = chatHeightFor(state)
-      if (chat.getBounds().height !== height) {
-        chat.setSize(CHAT_WIDTH, height)
-        anchorChat()
-      }
-      if (control.getBounds().width !== state.controlWidth) {
-        control.setSize(state.controlWidth, CONTROL_SIZE.height)
+      sizes.chat = { width: CHAT_WIDTH, height: chatHeightFor(state) }
+      sizes.control = { width: state.controlWidth, height: CONTROL_SIZE.height }
+      // Compare both sides so a window that has drifted from its size is brought back.
+      for (const [window, size] of [[chat, sizes.chat], [control, sizes.control]] as const) {
+        const { width, height } = window.getBounds()
+        if (width === size.width && height === size.height) continue
+        window.setSize(size.width, size.height)
         anchorChat()
       }
 

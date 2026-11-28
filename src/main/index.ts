@@ -250,7 +250,7 @@ async function main(): Promise<void> {
       hide: () => win.hide(),
       isVisible: () => win.isVisible(),
       getBounds: () => win.getBounds(),
-      setPosition: (x, y) => win.setPosition(x, y),
+      setBounds: (rect) => win.setBounds(rect),
       setSize: (width, height) => {
         win.setResizable(true)
         win.setMinimumSize(0, 0)
