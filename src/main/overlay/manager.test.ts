@@ -32,7 +32,9 @@ class FakeWindow implements OverlayWindow {
   hide() { this.visible = false; this.calls.push('hide') }
   isVisible() { return this.visible }
   getBounds() { return { ...this.bounds } }
-  setPosition(x: number, y: number) { this.bounds = { ...this.bounds, x, y }; this.calls.push(`pos:${x},${y}`) }
+  /** Mimics Electron on Windows at fractional DPI scaling: moving a frameless window rounds its size up. */
+  setPosition(x: number, y: number) { this.bounds = { x, y, width: this.bounds.width + 1, height: this.bounds.height + 1 }; this.calls.push(`pos:${x},${y}`) }
+  setBounds(rect: Rect) { this.bounds = { ...rect }; this.calls.push(`bounds:${rect.x},${rect.y},${rect.width}x${rect.height}`) }
   setSize(width: number, height: number) { this.bounds = { ...this.bounds, width, height }; this.calls.push(`size:${width}x${height}`) }
   setOpacity(value: number) { this.opacity = value; this.calls.push(`opacity:${value}`) }
   isDestroyed() { return this.destroyed }
@@ -74,6 +76,23 @@ describe('createOverlayManager', () => {
       expect(calls.indexOf('top:true:screen-saver', 1)).toBeGreaterThan(-1)
       expect(calls.lastIndexOf('top:true:screen-saver')).toBeLessThan(calls.indexOf('show'))
     }
+  })
+
+  it('keeps both windows at their exact size while the control bar moves', () => {
+    const { manager, windows, state } = setup()
+    manager.update(state({ showChat: true }))
+    for (let i = 0; i < 20; i++) manager.moveControlBy({ deltaX: 3, deltaY: 7 })
+    manager.setControlPosition({ x: 500, y: 0 })
+    expect(windows.control?.bounds).toMatchObject({ width: CONTROL_SIZE.width, height: CONTROL_SIZE.height })
+    expect(windows.chat?.bounds).toMatchObject({ width: CHAT_WIDTH, height: 140 })
+  })
+
+  it('shrinks a control window that has grown back to the bar size on the next update', () => {
+    const { manager, windows, state } = setup()
+    manager.update(state())
+    windows.control!.bounds = { ...windows.control!.bounds, width: 400, height: 238 }
+    manager.update(state())
+    expect(windows.control?.bounds).toMatchObject({ width: CONTROL_SIZE.width, height: CONTROL_SIZE.height })
   })
 
   it('applies content protection to both windows from state', () => {
