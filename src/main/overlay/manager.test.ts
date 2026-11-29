@@ -63,8 +63,8 @@ describe('createOverlayManager', () => {
     manager.update(defaultState())
     expect(windows.control?.routes).toEqual(['/control'])
     expect(windows.chat?.routes).toEqual(['/chat'])
-    expect(windows.control?.bounds).toMatchObject({ x: 1236, y: 0, ...CONTROL_SIZE })
-    expect(windows.chat?.bounds).toMatchObject({ x: 690, y: 0, width: CHAT_WIDTH, height: 140 })
+    expect(windows.control?.bounds).toMatchObject({ x: 0, y: 0, ...CONTROL_SIZE })
+    expect(windows.chat?.bounds).toMatchObject({ x: CONTROL_SIZE.width + 6, y: 0, width: CHAT_WIDTH, height: 140 })
   })
 
   it('raises both windows to the screen-saver level on create and again before each show', () => {
@@ -161,7 +161,7 @@ describe('createOverlayManager', () => {
     manager.update(state())
     manager.moveControlBy({ deltaX: 100, deltaY: 100 })
     manager.resetControlPosition()
-    expect(windows.control?.bounds).toMatchObject({ x: 1236, y: 0 })
+    expect(windows.control?.bounds).toMatchObject({ x: 0, y: 0 })
   })
 
   it('resizes the chat when the expanded height changes', () => {
@@ -177,7 +177,7 @@ describe('createOverlayManager', () => {
     manager.update(state({ showChat: true, controlWidth: 420 }))
     expect(windows.control?.bounds.width).toBe(420)
     const control = windows.control!.bounds
-    expect(windows.chat?.bounds.x).toBe(control.x - 6 - CHAT_WIDTH)
+    expect(windows.chat?.bounds.x).toBe(control.x + 420 + 6)
   })
 
   it('destroys both windows on dispose', () => {

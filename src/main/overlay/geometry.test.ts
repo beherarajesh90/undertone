@@ -7,8 +7,8 @@ const display = {
 }
 
 describe('initialControlPosition', () => {
-  it('puts the bar on the work area top, just right of a centred chat', () => {
-    expect(initialControlPosition(display, 540)).toEqual({ x: 1236, y: 0 })
+  it('puts the bar in the top-left corner of the work area', () => {
+    expect(initialControlPosition(display)).toEqual({ x: 0, y: 0 })
   })
 
   it('respects a display offset on multi-monitor setups', () => {
@@ -16,7 +16,7 @@ describe('initialControlPosition', () => {
       bounds: { x: 1920, y: 0, width: 1000, height: 800 },
       workArea: { x: 1920, y: 30, width: 1000, height: 770 },
     }
-    expect(initialControlPosition(second, 540)).toEqual({ x: 2696, y: 30 })
+    expect(initialControlPosition(second)).toEqual({ x: 1920, y: 30 })
   })
 })
 
@@ -52,13 +52,18 @@ describe('clampToWorkArea', () => {
 describe('chatAnchorFor', () => {
   const chat = { width: 540, height: 140 }
 
-  it('puts the chat left of the control bar on the same top edge, with a 6px gap', () => {
-    const anchor = chatAnchorFor({ x: 1236, y: 0, width: 163, height: 50 }, chat, display.workArea)
-    expect(anchor).toEqual({ x: 690, y: 0, width: 540, height: 140 })
+  it('puts the chat right of the control bar on the same top edge, with a 6px gap', () => {
+    const anchor = chatAnchorFor({ x: 0, y: 0, width: 54, height: 164 }, chat, display.workArea)
+    expect(anchor).toEqual({ x: 60, y: 0, width: 540, height: 140 })
   })
 
-  it('flips the chat to the right of the bar when it would not fit on the left', () => {
-    const anchor = chatAnchorFor({ x: 100, y: 30, width: 163, height: 50 }, chat, display.workArea)
-    expect(anchor).toEqual({ x: 269, y: 30, width: 540, height: 140 })
+  it('prefers the right side when the chat fits on both', () => {
+    const anchor = chatAnchorFor({ x: 700, y: 0, width: 54, height: 164 }, chat, display.workArea)
+    expect(anchor.x).toBe(760)
+  })
+
+  it('flips the chat to the left of the bar when it would not fit on the right', () => {
+    const anchor = chatAnchorFor({ x: 1800, y: 30, width: 54, height: 164 }, chat, display.workArea)
+    expect(anchor).toEqual({ x: 1254, y: 30, width: 540, height: 140 })
   })
 })

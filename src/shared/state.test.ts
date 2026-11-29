@@ -14,9 +14,9 @@ describe('RendererPatchSchema', () => {
   })
 
   it('lets the renderer report the measured control bar width within bounds', () => {
-    expect(defaultState().controlWidth).toBe(320)
+    expect(defaultState().controlWidth).toBe(54)
     expect(RendererPatchSchema.parse({ controlWidth: 410 })).toEqual({ controlWidth: 410 })
-    expect(() => RendererPatchSchema.parse({ controlWidth: 50 })).toThrow()
+    expect(() => RendererPatchSchema.parse({ controlWidth: 30 })).toThrow()
     expect(() => RendererPatchSchema.parse({ controlWidth: 5000 })).toThrow()
   })
 
