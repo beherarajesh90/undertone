@@ -69,6 +69,8 @@ export const AppStateSchema = z.object({
   autoAnswer: z.boolean().default(true),
   /** File name of the uploaded resume or notes, kept by the main process. */
   profileName: z.string().nullable().default(null),
+  /** The user wrote meeting context in Settings, kept by the main process. */
+  contextSet: z.boolean().default(false),
   /** True while an answer is streaming; the pill's Ask label shimmers. Main-owned. */
   isAnswering: z.boolean().default(false),
   accent: AccentSchema.default('ember'),

@@ -35,6 +35,8 @@ export interface ChatPanelProps {
   screenUse?: 'off' | 'required'
   /** A screenshot is queued to go with the next question. */
   screenshotQueued?: boolean
+  /** The user has written meeting context. */
+  contextSet?: boolean
   onAsk(question: string): void
   onClear(): void
   /** Throws one transcript line away, such as a mishearing. */
@@ -49,6 +51,8 @@ export interface ChatPanelProps {
   onToggleScreenshot?(): void
   /** Ends this session and starts a fresh one: transcript, answer and what the model remembers are gone. */
   onNewSession?(): void
+  /** Opens Settings, where the meeting context is written. */
+  onEditContext?(): void
   onPickProfile?(): void
   onClearProfile?(): void
   onDismissProfileError?(): void
@@ -93,6 +97,7 @@ export function ChatPanel(props: ChatPanelProps) {
           ]
         : [{ kind: 'separator' } as const, { kind: 'action', label: 'Upload resume (.txt, .md or .pdf)', onSelect: props.onPickProfile } as const]
       : []),
+    ...(props.onEditContext ? [{ kind: 'action', label: props.contextSet ? 'Edit meeting context' : 'Add meeting context', onSelect: props.onEditContext } as const] : []),
     { kind: 'separator' },
     ...(props.onNewSession ? [{ kind: 'action', label: 'New session (clears everything so far)', onSelect: props.onNewSession } as const] : []),
     { kind: 'action', label: 'Clear answer', onSelect: props.onClear },

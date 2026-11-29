@@ -14,6 +14,8 @@ export interface AnswerServiceDeps {
   takeQueuedScreenshot?(): Screenshot | null
   /** The user's resume or notes, when uploaded. */
   getProfile?(): string | null
+  /** What the user wrote about this meeting, or null. */
+  getContext?(): string | null
   log: { warn(message: string): void }
 }
 
@@ -57,7 +59,7 @@ export function createAnswerService(deps: AnswerServiceDeps): AnswerService {
         if (!isCurrent()) return
         send(IPC.answerStarted, { requestId, screenshotAttached: screenshot !== undefined })
         // Read the transcript after the capture so the prompt reflects what was said while it ran.
-        const request = { question, transcript: deps.getState().transcript, screenshot, profile: deps.getProfile?.() ?? null }
+        const request = { question, transcript: deps.getState().transcript, screenshot, profile: deps.getProfile?.() ?? null, context: deps.getContext?.() ?? null }
         for await (const chunk of provider.stream(request, controller.signal)) {
           if (!isCurrent()) break
           send(IPC.answerChunk, { requestId, text: chunk })

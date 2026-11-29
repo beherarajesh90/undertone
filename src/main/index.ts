@@ -29,6 +29,7 @@ import {
   LlmSettingsRequestSchema,
   ShortcutUpdateSchema,
   TranscriptDiscardSchema,
+  ContextSetSchema,
   TranscriptOpSchema,
   type EventMap,
   type PublicLlmSettings,
@@ -58,6 +59,7 @@ import { createAnswerService } from './answer/service'
 import { createAutoAnswerScheduler, newlyFinishedInterviewerLines } from './answer/auto-answer'
 import { createDiscard } from './answer/discard'
 import { createJudge, JUDGE_SYSTEM_PROMPT } from './answer/judge'
+import { loadContext, saveContext } from './profile/context'
 import { extractProfileText, loadProfile, saveProfile, PROFILE_EXTENSIONS, type Profile } from './profile/store'
 import { renderTrayIconPng } from './tray/icon'
 import { trayMenuTemplate } from './tray/menu'
@@ -355,16 +357,26 @@ async function main(): Promise<void> {
 
   let profile: Profile | null = null
   const profileDir = app.getPath('userData')
-  void loadProfile(profileDir).then((loaded) => {
+  /** What the user wrote about the meeting; empty when none. */
+  let meetingContext = ''
+  void Promise.all([loadProfile(profileDir), loadContext(profileDir)]).then(([loaded, written]) => {
     profile = loaded
-    store.patch({ profileName: loaded?.name ?? null })
+    meetingContext = written
+    store.patch({ profileName: loaded?.name ?? null, contextSet: written.length > 0 })
     warmProvider()
   })
+
+  async function setMeetingContext(text: string): Promise<string> {
+    meetingContext = await saveContext(profileDir, text)
+    store.patch({ contextSet: meetingContext.length > 0 })
+    warmProvider()
+    return meetingContext
+  }
 
   /** The model's start-up cost is paid now rather than on the first question. */
   function warmProvider(): void {
     try {
-      provider?.warm?.(profile?.text ?? null)
+      provider?.warm?.(profile?.text ?? null, meetingContext || null)
       judgeProvider?.warm?.(null)
     } catch (error) {
       log.warn(`Warming the model failed: ${describe(error)}`)
@@ -383,6 +395,7 @@ async function main(): Promise<void> {
     capture,
     takeQueuedScreenshot: () => screenshotAttachment.take(),
     getProfile: () => profile?.text ?? null,
+    getContext: () => meetingContext || null,
     log: { warn: (m) => log.warn(m) },
   })
 
@@ -607,6 +620,14 @@ async function main(): Promise<void> {
     ipcMain.handle(IPC.profileGet, (event) => {
       guard(event)
       return profile ? { name: profile.name, text: profile.text } : null
+    })
+    ipcMain.handle(IPC.contextGet, (event) => {
+      guard(event)
+      return meetingContext
+    })
+    ipcMain.handle(IPC.contextSet, (event, request: unknown) => {
+      guard(event)
+      return setMeetingContext(ContextSetSchema.parse(request).text)
     })
     ipcMain.handle(IPC.llmGet, (event) => {
       guard(event)

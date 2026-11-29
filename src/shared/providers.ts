@@ -12,13 +12,15 @@ export interface AnswerRequest {
   modeInstruction?: string
   /** The user's resume or notes, so answers draw on their real experience. */
   profile?: string | null
+  /** What the user wrote about this meeting: the job, the company, the people, how answers should sound. */
+  context?: string | null
 }
 
 /** Streams answer text chunks. Implementations live in the main process so API keys stay there. */
 export interface AnswerProvider {
   stream(request: AnswerRequest, signal?: AbortSignal): AsyncIterable<string>
   /** Prepares anything long-lived ahead of the first ask, such as a child process. */
-  warm?(profile: string | null): void
+  warm?(profile: string | null, context?: string | null): void
   /** Forgets the conversation so far; the next ask starts clean. */
   reset?(): void
   /** Releases anything long-lived, such as a child process. */

@@ -114,6 +114,8 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           screenshotQueued={state.screenshotQueued}
           onToggleScreenshot={() => window.ipc.send(IPC.screenshotToggle, undefined)}
           onNewSession={() => window.ipc.send(IPC.sessionNew, undefined)}
+          contextSet={state.contextSet}
+          onEditContext={() => window.ipc.send(IPC.openSettings, undefined)}
           onAsk={askAndRemember}
           onClear={clear}
           onDiscardLine={(id) => window.ipc.send(IPC.transcriptDiscard, { id })}

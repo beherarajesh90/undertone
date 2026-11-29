@@ -906,6 +906,29 @@ button:focus-visible {
   box-shadow: none;
 }
 
+.settings-root .context-box {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  resize: vertical;
+  box-sizing: border-box;
+  margin: 0 0 8px;
+  padding: 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  outline: none;
+  user-select: text;
+}
+
+.settings-root .context-box::placeholder {
+  color: var(--muted-fg);
+}
+
 .settings-root .preview {
   max-height: 320px;
   overflow: auto;

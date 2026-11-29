@@ -13,6 +13,8 @@ export const IPC = {
   profilePick: 'profile:pick',
   profileClear: 'profile:clear',
   profileGet: 'profile:get',
+  contextGet: 'context:get',
+  contextSet: 'context:set',
   appInfo: 'app:info',
   llmGet: 'llm:get',
   llmSet: 'llm:set',

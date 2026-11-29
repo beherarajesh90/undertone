@@ -1,17 +1,18 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
-import { IPC, type AppInfo, type ProfileInfo, type PublicLlmSettings } from '@shared/ipc'
+import { IPC, MAX_CONTEXT_CHARS, type AppInfo, type ProfileInfo, type PublicLlmSettings } from '@shared/ipc'
 import { AccentSchema, type Accent, type AppState, type RendererPatch, type ShortcutKey } from '@shared/state'
 import { acceleratorFromKey, formatAccelerator } from '@shared/accelerator'
 import { useAppState } from '../state/useAppState'
 import { Logo } from '../components/Logo'
 
-type Page = 'general' | 'model' | 'profile' | 'audio' | 'shortcuts' | 'about'
+type Page = 'general' | 'model' | 'profile' | 'context' | 'audio' | 'shortcuts' | 'about'
 type Patch = (patch: RendererPatch) => Promise<void>
 
 const PAGES: Array<{ id: Page; label: string }> = [
   { id: 'general', label: 'General' },
   { id: 'model', label: 'Model' },
   { id: 'profile', label: 'Profile' },
+  { id: 'context', label: 'Context' },
   { id: 'audio', label: 'Audio' },
   { id: 'shortcuts', label: 'Shortcuts' },
   { id: 'about', label: 'About' },
@@ -311,6 +312,65 @@ function ProfilePage() {
   )
 }
 
+function ContextPage() {
+  const [saved, setSaved] = useState<string | null>(null)
+  const [draft, setDraft] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    window.ipc
+      .invoke(IPC.contextGet, undefined)
+      .then((text) => {
+        setSaved(text)
+        setDraft(text)
+      })
+      .catch((cause: unknown) => setError(describe(cause)))
+  }, [])
+  const save = async (text: string) => {
+    try {
+      const kept = await window.ipc.invoke(IPC.contextSet, { text })
+      setSaved(kept)
+      setDraft(kept)
+      setError(null)
+    } catch (cause) {
+      setError(describe(cause))
+    }
+  }
+  const dirty = saved !== null && draft.trim() !== saved
+  return (
+    <>
+      <h2>Context</h2>
+      <p className="hint">
+        Tell Undertone about this meeting before it starts: the job description, the company, who will be on the call, what to stress or avoid, or how you want answers to sound. It goes to the
+        model with every question, after your resume. Kept only on this machine, and it stays when you start a new session.
+      </p>
+      <textarea
+        className="context-box"
+        aria-label="Meeting context"
+        value={draft}
+        maxLength={MAX_CONTEXT_CHARS}
+        placeholder={'Backend engineer role at Acme, payments team.\nPanel: the hiring manager and a staff engineer.\nStress Go and incident response. Keep answers to two or three sentences.'}
+        rows={12}
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <div className="row">
+        <small>
+          {draft.length.toLocaleString()} of {MAX_CONTEXT_CHARS.toLocaleString()} characters
+          {saved !== null && !dirty && saved.length > 0 ? ' · saved' : ''}
+        </small>
+        <div className="actions">
+          <button type="button" className="btn grey" disabled={saved === null || (draft.length === 0 && saved.length === 0)} onClick={() => void save('')}>
+            Clear
+          </button>
+          <button type="button" className="btn accent" disabled={!dirty} onClick={() => void save(draft)}>
+            Save
+          </button>
+        </div>
+      </div>
+      {error && <p className="error">{error}</p>}
+    </>
+  )
+}
+
 function AudioPage({ state, patch }: { state: AppState; patch: Patch }) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
   useEffect(() => {
@@ -469,6 +529,7 @@ export function SettingsApp() {
           {page === 'general' && <GeneralPage state={state} patch={patch} />}
           {page === 'model' && <ModelPage />}
           {page === 'profile' && <ProfilePage />}
+          {page === 'context' && <ContextPage />}
           {page === 'audio' && <AudioPage state={state} patch={patch} />}
           {page === 'shortcuts' && <ShortcutsPage state={state} />}
           {page === 'about' && <AboutPage />}

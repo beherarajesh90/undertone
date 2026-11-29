@@ -12,6 +12,8 @@ const INVOKE_CHANNELS = new Set<string>([
   IPC.profilePick,
   IPC.profileClear,
   IPC.profileGet,
+  IPC.contextGet,
+  IPC.contextSet,
   IPC.appInfo,
   IPC.llmGet,
   IPC.llmSet,

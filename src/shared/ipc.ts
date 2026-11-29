@@ -33,6 +33,11 @@ export const TranscriptOpSchema = z.discriminatedUnion('op', [
 ])
 export type TranscriptOp = z.infer<typeof TranscriptOpSchema>
 
+/** Room for a job description and some notes; with the resume it keeps the system prompt under the Windows command-line limit. */
+export const MAX_CONTEXT_CHARS = 8000
+export const ContextSetSchema = z.strictObject({ text: z.string().max(MAX_CONTEXT_CHARS) })
+export type ContextSet = z.infer<typeof ContextSetSchema>
+
 /** Drop one transcript line the user does not want, such as a mishearing. */
 export const TranscriptDiscardSchema = z.strictObject({ id: RequestId })
 export type TranscriptDiscard = z.infer<typeof TranscriptDiscardSchema>
@@ -66,6 +71,10 @@ export interface InvokeMap {
   [IPC.profilePick]: { request: undefined; response: string | null }
   [IPC.profileClear]: { request: undefined; response: void }
   [IPC.profileGet]: { request: undefined; response: ProfileInfo | null }
+  /** The text the user wrote about the meeting: job, company, people, how answers should sound. Empty when unset. */
+  [IPC.contextGet]: { request: undefined; response: string }
+  /** Saves the context, and resolves to what was kept (trimmed, capped). An empty text clears it. */
+  [IPC.contextSet]: { request: ContextSet; response: string }
   [IPC.appInfo]: { request: undefined; response: AppInfo }
   [IPC.llmGet]: { request: undefined; response: PublicLlmSettings | null }
   /** Resolves to an error message, or null when the model was switched. */

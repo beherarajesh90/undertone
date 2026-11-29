@@ -80,7 +80,7 @@ export class ClaudeCodeProvider implements AnswerProvider {
   constructor(private readonly options: ClaudeCodeOptions) {}
 
   async *stream(request: AnswerRequest, signal?: AbortSignal): AsyncIterable<string> {
-    const session = this.ensureSession(this.systemFor(request.profile ?? null))
+    const session = this.ensureSession(this.systemFor(request.profile ?? null, request.context ?? null))
     // Anything left from an earlier turn (a late result after an error) must not be read as this answer.
     session.events.length = 0
 
@@ -118,8 +118,8 @@ export class ClaudeCodeProvider implements AnswerProvider {
   }
 
   /** Starts the CLI process now, so the first answer does not pay its multi-second start-up. */
-  warm(profile: string | null): void {
-    this.ensureSession(this.systemFor(profile))
+  warm(profile: string | null, context: string | null = null): void {
+    this.ensureSession(this.systemFor(profile, context))
   }
 
   /** Kills the process, and with it everything it remembers; the next ask or warm-up starts a fresh one. */
@@ -132,8 +132,8 @@ export class ClaudeCodeProvider implements AnswerProvider {
     if (this.session) this.dropSession(this.session)
   }
 
-  private systemFor(profile: string | null): string {
-    return this.options.system ?? systemPromptFor(profile)
+  private systemFor(profile: string | null, context: string | null): string {
+    return this.options.system ?? systemPromptFor(profile, context)
   }
 
   /** After the configured number of turns the process is replaced by a fresh, already-warm one. */
