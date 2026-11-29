@@ -24,6 +24,11 @@ describe('RendererPatchSchema', () => {
     expect(() => RendererPatchSchema.parse({ contextSet: true })).toThrow()
   })
 
+  it('has default shortcuts for paging through answers', () => {
+    expect(defaultState().shortcuts.answerPrevious).toBe('CommandOrControl+Alt+Left')
+    expect(defaultState().shortcuts.answerNext).toBe('CommandOrControl+Alt+Right')
+  })
+
   it('has a default shortcut for a new session', () => {
     expect(defaultState().shortcuts.newSession).toBe('CommandOrControl+Alt+N')
   })

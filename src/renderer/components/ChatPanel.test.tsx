@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { TranscriptEntry } from '@shared/state'
-import { ChatPanel, type ChatPanelProps } from './ChatPanel'
+import { ChatPanel, type ChatPanelHandle, type ChatPanelProps } from './ChatPanel'
 
 const entry = (patch: Partial<TranscriptEntry>): TranscriptEntry => ({
   id: 'e',
@@ -83,6 +84,108 @@ describe('ChatPanel two-column layout', () => {
   it('keeps a delete button on every transcript line inside the transcript region', () => {
     setup({ transcript: lines, onDiscardLine: vi.fn() })
     expect(within(screen.getByRole('region', { name: 'Transcript' })).getAllByRole('button', { name: /delete line/i })).toHaveLength(2)
+  })
+})
+
+describe('ChatPanel follow-ups on an answer', () => {
+  const answerRegion = () => screen.getByRole('region', { name: 'Answer' })
+  const older = [{ id: 'h1', askedAbout: 'Why this role?', text: 'Because growth.' }]
+
+  it('has no follow-up buttons without a handler', () => {
+    setup({ status: 'done', answer: 'An answer.', askedAbout: 'Q?' })
+    expect(screen.queryByRole('button', { name: /shorter/i })).toBeNull()
+  })
+
+  it('offers shorter, more detail and an example, handing over the answer and its question', () => {
+    const onFollowUp = vi.fn()
+    setup({ status: 'done', answer: 'An answer.', askedAbout: 'Q?', onFollowUp })
+    fireEvent.click(within(answerRegion()).getByRole('button', { name: 'Shorter' }))
+    fireEvent.click(within(answerRegion()).getByRole('button', { name: 'More detail' }))
+    fireEvent.click(within(answerRegion()).getByRole('button', { name: 'Example' }))
+    expect(onFollowUp.mock.calls).toEqual([
+      ['shorter', { askedAbout: 'Q?', answer: 'An answer.' }],
+      ['detail', { askedAbout: 'Q?', answer: 'An answer.' }],
+      ['example', { askedAbout: 'Q?', answer: 'An answer.' }],
+    ])
+  })
+
+  it('hides the buttons while the answer is still streaming or empty', () => {
+    setup({ status: 'streaming', answer: 'Half an', askedAbout: 'Q?', onFollowUp: vi.fn(), onRegenerate: vi.fn() })
+    expect(screen.queryByRole('button', { name: 'Shorter' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /regenerate/i })).toBeNull()
+  })
+
+  it('regenerates the current answer', () => {
+    const onRegenerate = vi.fn()
+    setup({ status: 'done', answer: 'An answer.', askedAbout: 'Q?', onFollowUp: vi.fn(), onRegenerate })
+    fireEvent.click(within(answerRegion()).getByRole('button', { name: /regenerate/i }))
+    expect(onRegenerate).toHaveBeenCalledTimes(1)
+  })
+
+  it('works on an older answer too, but never offers to regenerate it', () => {
+    const onFollowUp = vi.fn()
+    setup({ status: 'done', answer: 'Newest.', askedAbout: 'Q2?', history: older, onFollowUp, onRegenerate: vi.fn() })
+    fireEvent.click(screen.getByRole('button', { name: /previous answer/i }))
+    expect(screen.queryByRole('button', { name: /regenerate/i })).toBeNull()
+    fireEvent.click(within(answerRegion()).getByRole('button', { name: 'Shorter' }))
+    expect(onFollowUp).toHaveBeenCalledWith('shorter', { askedAbout: 'Why this role?', answer: 'Because growth.' })
+  })
+})
+
+describe('ChatPanel answer this line', () => {
+  const lines = [
+    entry({ id: '1', role: 'them', relativeMs: 12_000, text: 'Why this role?' }),
+    entry({ id: '2', role: 'me', relativeMs: 20_000, text: 'Because growth.' }),
+    entry({ id: '3', role: 'them', relativeMs: 30_000, status: 'transcribing' }),
+  ]
+  const transcriptRegion = () => screen.getByRole('region', { name: 'Transcript' })
+
+  it('has no button without a handler', () => {
+    setup({ transcript: lines })
+    expect(screen.queryByRole('button', { name: /answer this line/i })).toBeNull()
+  })
+
+  it('answers an interviewer line with its text', () => {
+    const onAnswerLine = vi.fn()
+    setup({ transcript: lines, onAnswerLine })
+    fireEvent.click(within(transcriptRegion()).getByRole('button', { name: /answer this line/i }))
+    expect(onAnswerLine).toHaveBeenCalledWith('Why this role?')
+  })
+
+  it('offers it only on finished interviewer lines, not on mine or on one still being transcribed', () => {
+    setup({ transcript: lines, onAnswerLine: vi.fn() })
+    expect(within(transcriptRegion()).getAllByRole('button', { name: /answer this line/i })).toHaveLength(1)
+  })
+})
+
+describe('ChatPanel stepping from the keyboard', () => {
+  const history = [
+    { id: 'h1', askedAbout: 'First?', text: 'Answer one.' },
+    { id: 'h2', askedAbout: 'Second?', text: 'Answer two.' },
+  ]
+
+  it('steps back and forward through the answers, and stops at each end', () => {
+    const ref = createRef<ChatPanelHandle>()
+    render(<ChatPanel ref={ref} transcript={[]} answer="Answer three." status="done" error={null} isListening={false} onAsk={vi.fn()} onClear={vi.fn()} askedAbout="Third?" history={history} />)
+    const region = () => screen.getByRole('region', { name: 'Answer' })
+    expect(within(region()).getByText('3 of 3')).toBeTruthy()
+    act(() => ref.current?.stepAnswer(-1))
+    expect(within(region()).getByText('Answer two.')).toBeTruthy()
+    act(() => ref.current?.stepAnswer(-1))
+    act(() => ref.current?.stepAnswer(-1))
+    expect(within(region()).getByText('Answer one.')).toBeTruthy()
+    expect(within(region()).getByText('1 of 3')).toBeTruthy()
+    act(() => ref.current?.stepAnswer(1))
+    act(() => ref.current?.stepAnswer(1))
+    act(() => ref.current?.stepAnswer(1))
+    expect(within(region()).getByText('Answer three.')).toBeTruthy()
+  })
+
+  it('does nothing when there is only one answer', () => {
+    const ref = createRef<ChatPanelHandle>()
+    render(<ChatPanel ref={ref} transcript={[]} answer="Only." status="done" error={null} isListening={false} onAsk={vi.fn()} onClear={vi.fn()} />)
+    expect(() => act(() => ref.current?.stepAnswer(-1))).not.toThrow()
+    expect(screen.getByText('Only.')).toBeTruthy()
   })
 })
 

@@ -40,6 +40,14 @@ describe('shortcutsToRegister', () => {
     expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true, showChat: true })).attachScreenshot).toBe(true)
     expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true })).attachScreenshot).toBe(false)
   })
+  it('registers the answer-history shortcuts only when the chat is shown', () => {
+    const open = shortcutsToRegister(state({ windowsLoaded: true, isListening: true, showChat: true }))
+    expect(open.answerPrevious).toBe(true)
+    expect(open.answerNext).toBe(true)
+    const closed = shortcutsToRegister(state({ windowsLoaded: true, isListening: true }))
+    expect(closed.answerPrevious).toBe(false)
+    expect(closed.answerNext).toBe(false)
+  })
   it('registers newSession whenever the windows are loaded, listening or not, chat shown or not', () => {
     expect(shortcutsToRegister(state({ windowsLoaded: true })).newSession).toBe(true)
     expect(shortcutsToRegister(state({ windowsLoaded: true, showChat: true })).newSession).toBe(true)
