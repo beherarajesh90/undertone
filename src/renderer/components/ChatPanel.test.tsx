@@ -34,6 +34,58 @@ const openMenu = () => {
   return screen.getByRole('menu')
 }
 
+describe('ChatPanel two-column layout', () => {
+  const lines = [
+    entry({ id: '1', role: 'them', relativeMs: 12_000, text: 'Why this role?' }),
+    entry({ id: '2', role: 'me', relativeMs: 25_000, text: 'Because growth.' }),
+  ]
+
+  it('keeps the answer in its own region and the transcript lines in another', () => {
+    setup({ transcript: lines, status: 'done', answer: 'I am drawn to the team.' })
+    const answer = screen.getByRole('region', { name: 'Answer' })
+    const transcript = screen.getByRole('region', { name: 'Transcript' })
+    expect(within(answer).getByText('I am drawn to the team.')).toBeTruthy()
+    expect(within(answer).queryByText('Why this role?')).toBeNull()
+    expect(within(transcript).getByText('Why this role?')).toBeTruthy()
+    expect(within(transcript).getByText('Because growth.').closest('.me')).toBeTruthy()
+    expect(within(transcript).queryByText('I am drawn to the team.')).toBeNull()
+  })
+
+  it('puts the answer region before the transcript region, so it reads first and sits left of it', () => {
+    setup({ transcript: lines, status: 'done', answer: 'x' })
+    const answer = screen.getByRole('region', { name: 'Answer' })
+    const transcript = screen.getByRole('region', { name: 'Transcript' })
+    expect(answer.compareDocumentPosition(transcript) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('keeps the question box under the answer, not under the transcript', () => {
+    setup({ transcript: lines })
+    const box = screen.getByRole('textbox')
+    expect(screen.getByRole('region', { name: 'Transcript' }).contains(box)).toBe(false)
+  })
+
+  it('names the question an answer belongs to', () => {
+    setup({ transcript: lines, status: 'streaming', answer: 'Because…', askedAbout: 'Why this role?' })
+    expect(within(screen.getByRole('region', { name: 'Answer' })).getByText('Why this role?')).toBeTruthy()
+  })
+
+  it('shows no question caption before anything was asked', () => {
+    setup({ transcript: lines, askedAbout: 'Why this role?' })
+    expect(within(screen.getByRole('region', { name: 'Answer' })).queryByText('Why this role?')).toBeNull()
+  })
+
+  it('shows placeholders in both regions when nothing has happened', () => {
+    setup({ onToggleListening: vi.fn() })
+    expect(within(screen.getByRole('region', { name: 'Answer' })).getByRole('button', { name: /start listening/i })).toBeTruthy()
+    expect(within(screen.getByRole('region', { name: 'Transcript' })).getByText(/conversation appears here/i)).toBeTruthy()
+  })
+
+  it('keeps a delete button on every transcript line inside the transcript region', () => {
+    setup({ transcript: lines, onDiscardLine: vi.fn() })
+    expect(within(screen.getByRole('region', { name: 'Transcript' })).getAllByRole('button', { name: /delete line/i })).toHaveLength(2)
+  })
+})
+
 describe('ChatPanel meeting context', () => {
   it('offers to add context when none is set, and opens settings on click', () => {
     const onEditContext = vi.fn()

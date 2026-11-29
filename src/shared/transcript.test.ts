@@ -1,6 +1,30 @@
 import { describe, expect, it } from 'vitest'
 import type { TranscriptEntry } from './state'
-import { addPlaceholder, applyTranscriptOp, removeEntry, resolveEntry } from './transcript'
+import { addPlaceholder, applyTranscriptOp, latestInterviewerText, removeEntry, resolveEntry } from './transcript'
+
+describe('latestInterviewerText', () => {
+  const line = (id: string, role: 'me' | 'them', text: string, status: 'done' | 'transcribing' = 'done'): TranscriptEntry => ({
+    id,
+    role,
+    createdAt: '2026-10-19T10:00:00.000Z',
+    relativeMs: 0,
+    status,
+    text,
+  })
+
+  it('returns the newest finished interviewer line', () => {
+    expect(latestInterviewerText([line('a', 'them', 'First?'), line('b', 'me', 'Mine.'), line('c', 'them', ' Second? '), line('d', 'me', 'Again.')])).toBe('Second?')
+  })
+
+  it('skips lines still being transcribed and empty ones', () => {
+    expect(latestInterviewerText([line('a', 'them', 'Real question?'), line('b', 'them', '', 'transcribing'), line('c', 'them', '   ')])).toBe('Real question?')
+  })
+
+  it('is empty when the interviewer has said nothing', () => {
+    expect(latestInterviewerText([])).toBe('')
+    expect(latestInterviewerText([line('a', 'me', 'Hello')])).toBe('')
+  })
+})
 
 const sessionStart = Date.parse('2026-10-19T10:00:00.000Z')
 

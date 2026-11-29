@@ -37,6 +37,9 @@ describe('isFocusable', () => {
 })
 
 describe('chatHeightFor', () => {
+  it('is wide enough for an answer column and a transcript column side by side', () => {
+    expect(CHAT_WIDTH).toBe(760)
+  })
   it('uses the collapsed height by default', () => {
     expect(chatHeightFor(state())).toBe(140)
   })
