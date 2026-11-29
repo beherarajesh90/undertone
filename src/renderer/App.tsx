@@ -113,6 +113,7 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           screenUse={state.screenUse}
           onAsk={askAndRemember}
           onClear={clear}
+          onDiscardLine={(id) => window.ipc.send(IPC.transcriptDiscard, { id })}
           onRetry={() => askAndRemember(lastQuestion)}
           onHide={() => window.ipc.send(IPC.toggleChat, undefined)}
           onToggleListening={() => window.ipc.send(IPC.toggleSession, undefined)}

@@ -33,6 +33,10 @@ export const TranscriptOpSchema = z.discriminatedUnion('op', [
 ])
 export type TranscriptOp = z.infer<typeof TranscriptOpSchema>
 
+/** Drop one transcript line the user does not want, such as a mishearing. */
+export const TranscriptDiscardSchema = z.strictObject({ id: RequestId })
+export type TranscriptDiscard = z.infer<typeof TranscriptDiscardSchema>
+
 export interface AnswerStartedEvent {
   requestId: string
   screenshotAttached: boolean
@@ -143,6 +147,7 @@ export interface SendMap {
   [IPC.controlDragEnd]: undefined
   [IPC.openSettings]: undefined
   [IPC.toggleChat]: undefined
+  [IPC.transcriptDiscard]: TranscriptDiscard
   [IPC.quit]: undefined
 }
 

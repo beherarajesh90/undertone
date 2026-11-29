@@ -26,6 +26,7 @@ export const IPC = {
   controlDragEnd: 'control:drag-end',
   openSettings: 'settings:open',
   toggleChat: 'chat:toggle',
+  transcriptDiscard: 'transcript:discard',
   quit: 'app:quit',
   // main → renderer (events)
   stateUpdated: 'state:updated',

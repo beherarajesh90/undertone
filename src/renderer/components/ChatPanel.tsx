@@ -35,6 +35,8 @@ export interface ChatPanelProps {
   screenUse?: 'off' | 'required'
   onAsk(question: string): void
   onClear(): void
+  /** Throws one transcript line away, such as a mishearing. */
+  onDiscardLine?(id: string): void
   onRetry?(): void
   onHide?(): void
   onToggleListening?(): void
@@ -104,21 +106,28 @@ export function ChatPanel(props: ChatPanelProps) {
         {props.notice && <p className="model-status">{props.notice}</p>}
         {hasContent ? (
           <div className="messages" aria-label="Conversation">
-            {transcript.map((entry) =>
-              entry.role === 'them' ? (
+            {transcript.map((entry) => {
+              const discard = props.onDiscardLine && (
+                <button type="button" className="discard" aria-label="Delete line" title="Delete this line" tabIndex={-1} onClick={() => props.onDiscardLine?.(entry.id)}>
+                  <X aria-hidden="true" />
+                </button>
+              )
+              return entry.role === 'them' ? (
                 <div key={entry.id} className="line them">
                   <span className="time">
                     Interviewer · <span>{formatRelative(entry.relativeMs)}</span>
                   </span>
                   {entry.status === 'transcribing' ? <em>transcribing…</em> : entry.text}
+                  {discard}
                 </div>
               ) : (
                 <div key={entry.id} className="me">
                   <span className="time">{formatRelative(entry.relativeMs)}</span>
                   {entry.status === 'transcribing' ? <em>transcribing…</em> : entry.text}
+                  {discard}
                 </div>
-              ),
-            )}
+              )
+            })}
             {status !== 'idle' && (
               <div className="answer" aria-live="polite">
                 {screenshotAttached && <span className="caption">Screenshot attached</span>}

@@ -348,7 +348,7 @@ const SHORTCUT_LABELS: Record<ShortcutKey, string> = {
   toggleVisibility: 'Hide or show the overlay',
   ask: 'Ask for an answer',
   clear: 'Clear the answer',
-  discardQuestion: 'Discard the last question heard',
+  discardLine: 'Discard the last transcribed line',
   toggleSession: 'Start or stop listening',
   moveUp: 'Move the overlay up',
   moveDown: 'Move the overlay down',

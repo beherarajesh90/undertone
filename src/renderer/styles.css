@@ -331,7 +331,50 @@ button:focus-visible {
 }
 
 .messages .line {
+  position: relative;
   max-width: 85%;
+  padding-right: 22px;
+}
+
+/* A small x at the corner of each transcript line, shown on hover. */
+.messages .discard {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  color: var(--muted-fg);
+  background: rgba(127, 127, 127, 0.18);
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    background 120ms;
+}
+
+.messages .discard svg {
+  width: 11px;
+  height: 11px;
+}
+
+.messages .line:hover .discard,
+.messages .me:hover .discard,
+.messages .discard:focus-visible {
+  opacity: 1;
+}
+
+.messages .me .discard {
+  top: -6px;
+  right: -6px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.messages .discard:hover {
+  background: rgba(220, 70, 70, 0.85);
+  color: #fff;
 }
 
 .messages .time {

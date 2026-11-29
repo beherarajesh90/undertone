@@ -28,6 +28,7 @@ import {
   IPC,
   LlmSettingsRequestSchema,
   ShortcutUpdateSchema,
+  TranscriptDiscardSchema,
   TranscriptOpSchema,
   type EventMap,
   type PublicLlmSettings,
@@ -48,13 +49,14 @@ import { createTrustedUrlCheck } from './trust'
 import { contentProtectionFor } from './overlay/window-options'
 import type { AnswerProvider, Screenshot } from '@shared/providers'
 import { RendererPatchSchema, type AppState, type ShortcutKey } from '@shared/state'
-import { applyTranscriptOp, removeLastInterviewerEntry } from '@shared/transcript'
+import { applyTranscriptOp } from '@shared/transcript'
 import { createStore } from './state/store'
 import { createOverlayManager, type OverlayWindow } from './overlay/manager'
 import type { OverlayKind, OverlayWindowOptions } from './overlay/window-options'
 import { createShortcutSyncer } from './shortcuts/syncer'
 import { createAnswerService } from './answer/service'
 import { createAutoAnswerScheduler, newlyFinishedInterviewerLines } from './answer/auto-answer'
+import { createDiscard } from './answer/discard'
 import { createJudge, JUDGE_SYSTEM_PROMPT } from './answer/judge'
 import { extractProfileText, loadProfile, saveProfile, PROFILE_EXTENSIONS, type Profile } from './profile/store'
 import { renderTrayIconPng } from './tray/icon'
@@ -442,6 +444,13 @@ async function main(): Promise<void> {
     })
   }
 
+  const discardLine = createDiscard({
+    getTranscript: () => store.get().transcript,
+    setTranscript: (transcript) => void store.patch({ transcript }),
+    cancelAutoAnswer: () => autoAnswer.cancel(),
+    clearAnswer: () => broadcast(IPC.chatClear, undefined),
+  })
+
   const shortcutActions: Record<ShortcutKey, () => void> = {
     toggleVisibility: () => store.patch({ isInvisible: !store.get().isInvisible }),
     ask: () => {
@@ -449,12 +458,7 @@ async function main(): Promise<void> {
       broadcast(IPC.chatSubmit, undefined)
     },
     clear: () => broadcast(IPC.chatClear, undefined),
-    discardQuestion: () => {
-      // A mishearing must not reach the next prompt, fire a pending auto-answer, or stay on screen.
-      store.patch({ transcript: removeLastInterviewerEntry(store.get().transcript) })
-      autoAnswer.cancel()
-      broadcast(IPC.chatClear, undefined)
-    },
+    discardLine: () => discardLine(),
     toggleSession: toggleListening,
     moveUp: () => manager.moveControlBy({ deltaY: -MOVE_STEP_PX }),
     moveDown: () => manager.moveControlBy({ deltaY: MOVE_STEP_PX }),
@@ -555,6 +559,7 @@ async function main(): Promise<void> {
       const control = windowsByKind.get('control')
       if (control && !control.isDestroyed()) manager.setControlPosition(control.getBounds())
     })
+    onGuarded(IPC.transcriptDiscard, (payload) => discardLine(TranscriptDiscardSchema.parse(payload).id))
     onGuarded(IPC.openSettings, () => openSettings())
     ipcMain.handle(IPC.appInfo, (event) => {
       guard(event)

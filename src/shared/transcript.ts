@@ -33,17 +33,6 @@ export function removeEntry(transcript: readonly TranscriptEntry[], id: string):
   return transcript.filter((entry) => entry.id !== id)
 }
 
-/**
- * Drops the newest interviewer line, finished or still transcribing, so a mishearing never reaches
- * a prompt. A later `resolve` for the dropped id is ignored. Returns the entries unchanged when
- * the interviewer has said nothing.
- */
-export function removeLastInterviewerEntry(transcript: readonly TranscriptEntry[]): TranscriptEntry[] {
-  let index = transcript.length - 1
-  while (index >= 0 && transcript[index]?.role !== 'them') index--
-  return index === -1 ? [...transcript] : transcript.filter((_, i) => i !== index)
-}
-
 /** The single entry point the main process uses to apply renderer-sent transcript operations. */
 export function applyTranscriptOp(transcript: readonly TranscriptEntry[], op: TranscriptOp): TranscriptEntry[] {
   switch (op.op) {
