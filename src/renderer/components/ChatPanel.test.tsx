@@ -86,6 +86,66 @@ describe('ChatPanel two-column layout', () => {
   })
 })
 
+describe('ChatPanel answer history', () => {
+  const history = [
+    { id: 'h1', askedAbout: 'Why this role?', text: 'Because growth.' },
+    { id: 'h2', askedAbout: 'Tell me about an outage.', text: 'Last spring our queue stalled.' },
+  ]
+  const answerRegion = () => screen.getByRole('region', { name: 'Answer' })
+
+  it('shows no arrows when there is only one answer', () => {
+    setup({ status: 'done', answer: 'Only one.', askedAbout: 'Q?' })
+    expect(screen.queryByRole('button', { name: /previous answer/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /next answer/i })).toBeNull()
+  })
+
+  it('shows the newest answer first, with its position among all of them', () => {
+    setup({ status: 'done', answer: 'Newest answer.', askedAbout: 'What is your biggest weakness?', history })
+    expect(within(answerRegion()).getByText('Newest answer.')).toBeTruthy()
+    expect(within(answerRegion()).getByText('3 of 3')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /next answer/i }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('steps back to older answers with their questions, then forward again', () => {
+    setup({ status: 'done', answer: 'Newest answer.', askedAbout: 'What is your biggest weakness?', history })
+    fireEvent.click(screen.getByRole('button', { name: /previous answer/i }))
+    expect(within(answerRegion()).getByText('Last spring our queue stalled.')).toBeTruthy()
+    expect(within(answerRegion()).getByText('Tell me about an outage.')).toBeTruthy()
+    expect(within(answerRegion()).getByText('2 of 3')).toBeTruthy()
+    expect(within(answerRegion()).queryByText('Newest answer.')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /previous answer/i }))
+    expect(within(answerRegion()).getByText('Because growth.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /previous answer/i }).hasAttribute('disabled')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /next answer/i }))
+    fireEvent.click(screen.getByRole('button', { name: /next answer/i }))
+    expect(within(answerRegion()).getByText('Newest answer.')).toBeTruthy()
+  })
+
+  it('shows the screenshot caption only on the current answer', () => {
+    setup({ status: 'done', answer: 'Newest answer.', screenshotAttached: true, askedAbout: 'Q?', history })
+    expect(screen.getByText(/screenshot attached/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /previous answer/i }))
+    expect(screen.queryByText(/screenshot attached/i)).toBeNull()
+  })
+
+  it('jumps to the newest answer when a new one starts', () => {
+    const base: ChatPanelProps = { transcript: [], answer: 'Newest answer.', status: 'done', error: null, isListening: false, onAsk: vi.fn(), onClear: vi.fn(), askedAbout: 'Q3', history }
+    const { rerender } = render(<ChatPanel {...base} />)
+    fireEvent.click(screen.getByRole('button', { name: /previous answer/i }))
+    expect(within(answerRegion()).getByText('Last spring our queue stalled.')).toBeTruthy()
+    const next = [...history, { id: 'h3', askedAbout: 'Q3', text: 'Newest answer.' }]
+    rerender(<ChatPanel {...base} status="streaming" answer="" askedAbout="Q4" history={next} />)
+    expect(within(answerRegion()).getByText('4 of 4')).toBeTruthy()
+    expect(within(answerRegion()).getByText('Q4')).toBeTruthy()
+  })
+
+  it('shows older answers even after the current one was cleared', () => {
+    setup({ status: 'idle', answer: '', history })
+    expect(within(answerRegion()).getByText('Last spring our queue stalled.')).toBeTruthy()
+    expect(within(answerRegion()).getByText('2 of 2')).toBeTruthy()
+  })
+})
+
 describe('ChatPanel meeting context', () => {
   it('offers to add context when none is set, and opens settings on click', () => {
     const onEditContext = vi.fn()
