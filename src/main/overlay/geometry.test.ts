@@ -7,8 +7,8 @@ const display = {
 }
 
 describe('initialControlPosition', () => {
-  it('centres the bar horizontally and puts it 25px below the work area top', () => {
-    expect(initialControlPosition(display, 163)).toEqual({ x: 879, y: 25 })
+  it('puts the bar on the work area top, just right of a centred chat', () => {
+    expect(initialControlPosition(display, 540)).toEqual({ x: 1236, y: 0 })
   })
 
   it('respects a display offset on multi-monitor setups', () => {
@@ -16,7 +16,7 @@ describe('initialControlPosition', () => {
       bounds: { x: 1920, y: 0, width: 1000, height: 800 },
       workArea: { x: 1920, y: 30, width: 1000, height: 770 },
     }
-    expect(initialControlPosition(second, 100)).toEqual({ x: 2370, y: 55 })
+    expect(initialControlPosition(second, 540)).toEqual({ x: 2696, y: 30 })
   })
 })
 
@@ -50,8 +50,15 @@ describe('clampToWorkArea', () => {
 })
 
 describe('chatAnchorFor', () => {
-  it('centres the chat under the control bar with a 6px gap', () => {
-    const anchor = chatAnchorFor({ x: 879, y: 25, width: 163, height: 50 }, { width: 540, height: 140 })
-    expect(anchor).toEqual({ x: 691, y: 81, width: 540, height: 140 })
+  const chat = { width: 540, height: 140 }
+
+  it('puts the chat left of the control bar on the same top edge, with a 6px gap', () => {
+    const anchor = chatAnchorFor({ x: 1236, y: 0, width: 163, height: 50 }, chat, display.workArea)
+    expect(anchor).toEqual({ x: 690, y: 0, width: 540, height: 140 })
+  })
+
+  it('flips the chat to the right of the bar when it would not fit on the left', () => {
+    const anchor = chatAnchorFor({ x: 100, y: 30, width: 163, height: 50 }, chat, display.workArea)
+    expect(anchor).toEqual({ x: 269, y: 30, width: 540, height: 140 })
   })
 })
