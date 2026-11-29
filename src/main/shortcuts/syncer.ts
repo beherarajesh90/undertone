@@ -8,6 +8,8 @@ const KEYS: ShortcutKey[] = [
   'discardLine',
   'attachScreenshot',
   'newSession',
+  'answerPrevious',
+  'answerNext',
   'toggleSession',
   'moveUp',
   'moveDown',

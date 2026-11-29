@@ -169,6 +169,8 @@ export interface EventMap {
   [IPC.chatScroll]: { deltaY: number }
   /** A new session began: the answer on screen and the answers before it are gone. */
   [IPC.sessionReset]: undefined
+  /** Page through this session's answers: -1 for the previous one, 1 for the next. */
+  [IPC.answerStep]: { delta: number }
   [IPC.answerStarted]: AnswerStartedEvent
   [IPC.answerChunk]: AnswerChunkEvent
   [IPC.answerDone]: AnswerDoneEvent

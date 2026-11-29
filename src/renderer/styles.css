@@ -364,7 +364,40 @@ button:focus-visible {
 
 .transcript .line {
   position: relative;
-  padding-right: 22px;
+  padding-right: 44px;
+}
+
+/* "Answer this line" sits beside the x, and shows on hover the same way. */
+.transcript .answer-line {
+  position: absolute;
+  top: 0;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  color: var(--muted-fg);
+  background: rgba(127, 127, 127, 0.18);
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    background 120ms;
+}
+
+.transcript .answer-line svg {
+  width: 11px;
+  height: 11px;
+}
+
+.transcript .line:hover .answer-line,
+.transcript .answer-line:focus-visible {
+  opacity: 1;
+}
+
+.transcript .answer-line:hover {
+  background: var(--accent-b);
+  color: #fff;
 }
 
 /* A small x at the corner of each transcript line, shown on hover. */
@@ -488,6 +521,38 @@ button:focus-visible {
 
 .answer-zone .asked::before {
   content: 'Q · ';
+}
+
+/* Variations of the answer on show: shorter, more detail, an example, or ask again. */
+.answer-zone .followups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.answer-zone .followups .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--muted-fg);
+  background: rgba(161, 161, 170, 0.12);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.answer-zone .followups .chip svg {
+  width: 11px;
+  height: 11px;
+}
+
+.answer-zone .followups .chip:hover {
+  background: rgba(161, 161, 170, 0.25);
+  color: var(--fg);
 }
 
 /* Earlier answers of this session: previous / position / next. */

@@ -14,6 +14,8 @@ export const ShortcutsSchema = z.object({
   discardLine: z.string().default('CommandOrControl+Shift+R'),
   attachScreenshot: z.string().default('CommandOrControl+Shift+S'),
   newSession: z.string().default('CommandOrControl+Alt+N'),
+  answerPrevious: z.string().default('CommandOrControl+Alt+Left'),
+  answerNext: z.string().default('CommandOrControl+Alt+Right'),
   toggleSession: z.string().default('CommandOrControl+Shift+\\'),
   moveUp: z.string().default('CommandOrControl+Up'),
   moveDown: z.string().default('CommandOrControl+Down'),

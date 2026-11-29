@@ -8,7 +8,8 @@ import { useAudioPipeline } from './audio/useAudioPipeline'
 import { disposeSharedWhisperProvider } from './stt/whisper-provider'
 import { useContentSize } from './layout/useContentSize'
 import { ControlBar } from './components/ControlBar'
-import { ChatPanel } from './components/ChatPanel'
+import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel'
+import { FOLLOW_UP_LABELS, followUpQuestion } from './answer/followup'
 import { SettingsApp } from './settings/SettingsApp'
 import './styles.css'
 
@@ -52,6 +53,8 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
   const content = useRef<HTMLDivElement>(null)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [lastQuestion, setLastQuestion] = useState('')
+  const [lastAbout, setLastAbout] = useState('')
+  const panel = useRef<ChatPanelHandle>(null)
   // The panel's content decides the window height, within the configured cap.
   useContentSize(content, ({ height }) => {
     void patch({ chatWindowIsExpanded: true, chatExpandedHeight: clamp(height + WINDOW_PADDING_PX, CHAT_MIN_HEIGHT, MAX_CHAT_HEIGHT) })
@@ -62,10 +65,12 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
   transcriptNow.current = state.transcript
 
   const askAndRemember = useCallback(
-    (question: string) => {
-      setLastQuestion(question)
+    (question: string, about?: string) => {
       // An empty question means "what should I say next": the answer is about the interviewer's latest words.
-      void ask(question, question.trim() || latestInterviewerText(transcriptNow.current))
+      const label = about ?? (question.trim() || latestInterviewerText(transcriptNow.current))
+      setLastQuestion(question)
+      setLastAbout(label)
+      void ask(question, label)
     },
     [ask],
   )
@@ -91,6 +96,7 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
     const unsubscribers = [
       window.ipc.on(IPC.chatSubmit, () => askAndRemember('')),
       window.ipc.on(IPC.chatClear, () => clear()),
+      window.ipc.on(IPC.answerStep, ({ delta }) => panel.current?.stepAnswer(delta)),
       window.ipc.on(IPC.chatScroll, ({ deltaY }) => {
         root.current?.querySelector('.answer-zone')?.scrollBy({ top: deltaY, behavior: 'smooth' })
       }),
@@ -102,6 +108,7 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
     <div className="chat-root" ref={root}>
       <div ref={content} className="chat-measure">
         <ChatPanel
+          ref={panel}
           transcript={state.transcript}
           answer={answer}
           status={status}
@@ -127,7 +134,10 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           onAsk={askAndRemember}
           onClear={clear}
           onDiscardLine={(id) => window.ipc.send(IPC.transcriptDiscard, { id })}
-          onRetry={() => askAndRemember(lastQuestion)}
+          onRetry={() => askAndRemember(lastQuestion, lastAbout)}
+          onRegenerate={() => askAndRemember(lastQuestion, lastAbout)}
+          onFollowUp={(kind, context) => askAndRemember(followUpQuestion(kind, context), `${FOLLOW_UP_LABELS[kind]}: ${context.askedAbout || context.answer.slice(0, 80)}`)}
+          onAnswerLine={(text) => askAndRemember(text)}
           onHide={() => window.ipc.send(IPC.toggleChat, undefined)}
           onToggleListening={() => window.ipc.send(IPC.toggleSession, undefined)}
           onToggleAutoAnswer={() => void patch({ autoAnswer: !state.autoAnswer })}

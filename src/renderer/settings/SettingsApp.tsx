@@ -411,6 +411,8 @@ const SHORTCUT_LABELS: Record<ShortcutKey, string> = {
   discardLine: 'Discard the last transcribed line',
   attachScreenshot: 'Attach or remove a screenshot for the next question',
   newSession: 'Start a new session (forgets everything so far)',
+  answerPrevious: 'Show the previous answer',
+  answerNext: 'Show the next answer',
   toggleSession: 'Start or stop listening',
   moveUp: 'Move the overlay up',
   moveDown: 'Move the overlay down',

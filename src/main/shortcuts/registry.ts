@@ -12,6 +12,8 @@ export function shortcutsToRegister(state: AppState): ShortcutEnablement {
       discardLine: false,
       attachScreenshot: false,
       newSession: false,
+      answerPrevious: false,
+      answerNext: false,
       toggleSession: false,
       moveUp: false,
       moveDown: false,
@@ -33,6 +35,8 @@ export function shortcutsToRegister(state: AppState): ShortcutEnablement {
     attachScreenshot: chatOpen,
     // Like start/stop: a new session also starts listening, so it must work from idle.
     newSession: loaded,
+    answerPrevious: chatOpen,
+    answerNext: chatOpen,
     toggleSession: loaded,
     moveUp: active,
     moveDown: active,

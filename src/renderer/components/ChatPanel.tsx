@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowUp, Camera, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Ellipsis, MessageCircleMore, RotateCw, X } from 'lucide-react'
+import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { ArrowUp, Camera, ChevronDown, ChevronLeft, ChevronRight, Reply, CircleAlert, Ellipsis, MessageCircleMore, RotateCw, X } from 'lucide-react'
 import type { TranscriptEntry } from '@shared/state'
 import { formatRelative } from '@shared/time'
 import type { ModelProgress, ModelStatus } from '../stt/whisper-provider'
 import type { HistoryEntry } from '../answer/useAnswer'
+import { FOLLOW_UP_LABELS, type FollowUpKind } from '../answer/followup'
 
 const MB = 1_000_000
 
@@ -16,7 +17,14 @@ import { Menu, type MenuItem } from './Menu'
 
 export type AnswerStatus = 'idle' | 'streaming' | 'done' | 'error'
 
+/** What the app can do to the panel from outside, such as a keyboard shortcut. */
+export interface ChatPanelHandle {
+  /** Shows the previous (-1) or next (1) answer; stops at either end. */
+  stepAnswer(delta: number): void
+}
+
 export interface ChatPanelProps {
+  ref?: Ref<ChatPanelHandle>
   transcript: TranscriptEntry[]
   answer: string
   status: AnswerStatus
@@ -47,6 +55,12 @@ export interface ChatPanelProps {
   /** Throws one transcript line away, such as a mishearing. */
   onDiscardLine?(id: string): void
   onRetry?(): void
+  /** Asks for a variation of the answer on show: shorter, more detail, or with an example. */
+  onFollowUp?(kind: FollowUpKind, context: { askedAbout: string; answer: string }): void
+  /** Asks the same question again. Offered on the current answer only. */
+  onRegenerate?(): void
+  /** Answers one interviewer line, such as a question that automatic answers skipped. */
+  onAnswerLine?(text: string): void
   onHide?(): void
   onToggleListening?(): void
   onToggleAutoAnswer?(): void
@@ -94,6 +108,17 @@ export function ChatPanel(props: ChatPanelProps) {
   const index = pick && pick.count === items.length ? Math.min(pick.index, items.length - 1) : items.length - 1
   const shown = items[index]
   const isCurrent = shown?.current ?? false
+
+  useImperativeHandle(
+    props.ref,
+    () => ({
+      stepAnswer(delta) {
+        if (items.length < 2) return
+        setPick({ count: items.length, index: Math.min(Math.max(index + delta, 0), items.length - 1) })
+      },
+    }),
+    [items.length, index],
+  )
 
   // The newest line is the one that matters, so keep the transcript scrolled to it as lines arrive.
   const transcriptBox = useRef<HTMLDivElement>(null)
@@ -169,6 +194,21 @@ export function ChatPanel(props: ChatPanelProps) {
               ) : (
                 shown.text
               )}
+              {shown.text.trim() !== '' && !(isCurrent && status === 'streaming') && (props.onFollowUp || (isCurrent && status === 'done' && props.onRegenerate)) && (
+                <div className="followups">
+                  {props.onFollowUp &&
+                    (['shorter', 'detail', 'example'] as const).map((kind) => (
+                      <button key={kind} type="button" className="chip" tabIndex={-1} onClick={() => props.onFollowUp?.(kind, { askedAbout: shown.askedAbout, answer: shown.text })}>
+                        {FOLLOW_UP_LABELS[kind]}
+                      </button>
+                    ))}
+                  {isCurrent && status === 'done' && props.onRegenerate && (
+                    <button type="button" className="chip" aria-label="Regenerate" tabIndex={-1} onClick={props.onRegenerate}>
+                      <RotateCw aria-hidden="true" /> Regenerate
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <div className="empty">
@@ -232,12 +272,18 @@ export function ChatPanel(props: ChatPanelProps) {
                   <X aria-hidden="true" />
                 </button>
               )
+              const answerLine = props.onAnswerLine && entry.role === 'them' && entry.status === 'done' && entry.text.trim() !== '' && (
+                <button type="button" className="answer-line" aria-label="Answer this line" title="Answer this line" tabIndex={-1} onClick={() => props.onAnswerLine?.(entry.text.trim())}>
+                  <Reply aria-hidden="true" />
+                </button>
+              )
               return entry.role === 'them' ? (
                 <div key={entry.id} className="line them">
                   <span className="time">
                     Interviewer · <span>{formatRelative(entry.relativeMs)}</span>
                   </span>
                   {entry.status === 'transcribing' ? <em>transcribing…</em> : entry.text}
+                  {answerLine}
                   {discard}
                 </div>
               ) : (

@@ -509,6 +509,8 @@ async function main(): Promise<void> {
     discardLine: () => discardLine(),
     attachScreenshot: () => void screenshotAttachment.toggle(),
     newSession: startNewSession,
+    answerPrevious: () => broadcast(IPC.answerStep, { delta: -1 }),
+    answerNext: () => broadcast(IPC.answerStep, { delta: 1 }),
     toggleSession: toggleListening,
     moveUp: () => manager.moveControlBy({ deltaY: -MOVE_STEP_PX }),
     moveDown: () => manager.moveControlBy({ deltaY: MOVE_STEP_PX }),
