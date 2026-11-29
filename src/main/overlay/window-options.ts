@@ -4,7 +4,8 @@ import type { Point, Size } from './geometry'
 
 /** A vertical bar: narrow, and tall enough for the logo and three buttons (see `.pill` in styles.css). */
 export const CONTROL_SIZE: Size = { width: 54, height: 164 }
-export const CHAT_WIDTH = 540
+/** Room for the answer and, beside it, the transcript. */
+export const CHAT_WIDTH = 760
 export const CHAT_MIN_HEIGHT = 140
 
 export type OverlayKind = 'control' | 'chat'

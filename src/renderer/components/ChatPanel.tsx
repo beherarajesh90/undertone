@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowUp, Camera, ChevronDown, CircleAlert, Ellipsis, MessageCircleMore, RotateCw, X } from 'lucide-react'
 import type { TranscriptEntry } from '@shared/state'
 import { formatRelative } from '@shared/time'
@@ -28,6 +28,8 @@ export interface ChatPanelProps {
   /** Advisory line from the audio pipeline, such as transcription falling behind. */
   notice?: string | null
   lastQuestion?: string
+  /** What the current answer is for: the question typed, or the interviewer's latest line. */
+  askedAbout?: string
   profileName?: string | null
   profileError?: string | null
   autoAnswer?: boolean
@@ -76,8 +78,15 @@ export function ChatPanel(props: ChatPanelProps) {
     if (draft.trim()) submit(draft)
   }
 
-  const hasContent = transcript.length > 0 || answer.length > 0 || status !== 'idle'
-  const expanded = hasContent || isListening || props.onToggleListening !== undefined
+  const expanded = transcript.length > 0 || answer.length > 0 || status !== 'idle' || isListening || props.onToggleListening !== undefined
+
+  // The newest line is the one that matters, so keep the transcript scrolled to it as lines arrive.
+  const transcriptBox = useRef<HTMLDivElement>(null)
+  const lastEntry = transcript.at(-1)
+  useEffect(() => {
+    const box = transcriptBox.current
+    if (box) box.scrollTop = box.scrollHeight
+  }, [transcript.length, lastEntry?.text, lastEntry?.status])
   const stripMessage = status === 'error' && error ? error : profileError
   const dismissStrip = status === 'error' && error ? props.onClear : (props.onDismissProfileError ?? props.onClear)
 
@@ -114,48 +123,24 @@ export function ChatPanel(props: ChatPanelProps) {
             </button>
           </div>
         )}
+        <div className="main">
         {modelStatus === 'loading' && <p className="model-status">{modelLoadingLine(props.modelProgress ?? null)}</p>}
         {props.notice && <p className="model-status">{props.notice}</p>}
-        {hasContent ? (
-          <div className="messages" aria-label="Conversation">
-            {transcript.map((entry) => {
-              const discard = props.onDiscardLine && (
-                <button type="button" className="discard" aria-label="Delete line" title="Delete this line" tabIndex={-1} onClick={() => props.onDiscardLine?.(entry.id)}>
-                  <X aria-hidden="true" />
-                </button>
-              )
-              return entry.role === 'them' ? (
-                <div key={entry.id} className="line them">
-                  <span className="time">
-                    Interviewer · <span>{formatRelative(entry.relativeMs)}</span>
-                  </span>
-                  {entry.status === 'transcribing' ? <em>transcribing…</em> : entry.text}
-                  {discard}
-                </div>
+        <section className="answer-zone" aria-label="Answer">
+          {status !== 'idle' ? (
+            <div className="answer" aria-live="polite">
+              {props.askedAbout && <span className="asked">{props.askedAbout}</span>}
+              {screenshotAttached && <span className="caption">Screenshot attached</span>}
+              {status === 'streaming' && !answer ? (
+                <p className="thinking">
+                  <span className="dot" aria-hidden="true" />
+                  <span className="sr-only">Thinking…</span>
+                </p>
               ) : (
-                <div key={entry.id} className="me">
-                  <span className="time">{formatRelative(entry.relativeMs)}</span>
-                  {entry.status === 'transcribing' ? <em>transcribing…</em> : entry.text}
-                  {discard}
-                </div>
-              )
-            })}
-            {status !== 'idle' && (
-              <div className="answer" aria-live="polite">
-                {screenshotAttached && <span className="caption">Screenshot attached</span>}
-                {status === 'streaming' && !answer ? (
-                  <p className="thinking">
-                    <span className="dot" aria-hidden="true" />
-                    <span className="sr-only">Thinking…</span>
-                  </p>
-                ) : (
-                  answer
-                )}
-              </div>
-            )}
-          </div>
-        ) : (
-          expanded && (
+                answer
+              )}
+            </div>
+          ) : (
             <div className="empty">
               <MessageCircleMore className="glyph" aria-hidden="true" />
               {isListening ? (
@@ -167,12 +152,12 @@ export function ChatPanel(props: ChatPanelProps) {
                       Start listening
                     </button>
                   )}
-                  <span>Answers appear here as the interviewer asks.</span>
+                  <span>Answers appear here.</span>
                 </>
               )}
             </div>
-          )
-        )}
+          )}
+        </section>
         <div className="composer">
           <textarea
             value={draft}
@@ -207,6 +192,34 @@ export function ChatPanel(props: ChatPanelProps) {
             <ArrowUp aria-hidden="true" />
           </button>
         </div>
+        </div>
+        <section className="side" aria-label="Transcript">
+          <div className="transcript" ref={transcriptBox}>
+            {transcript.length === 0 && <p className="transcript-empty">The conversation appears here.</p>}
+            {transcript.map((entry) => {
+              const discard = props.onDiscardLine && (
+                <button type="button" className="discard" aria-label="Delete line" title="Delete this line" tabIndex={-1} onClick={() => props.onDiscardLine?.(entry.id)}>
+                  <X aria-hidden="true" />
+                </button>
+              )
+              return entry.role === 'them' ? (
+                <div key={entry.id} className="line them">
+                  <span className="time">
+                    Interviewer · <span>{formatRelative(entry.relativeMs)}</span>
+                  </span>
+                  {entry.status === 'transcribing' ? <em>transcribing…</em> : entry.text}
+                  {discard}
+                </div>
+              ) : (
+                <div key={entry.id} className="me">
+                  <span className="time">{formatRelative(entry.relativeMs)}</span>
+                  {entry.status === 'transcribing' ? <em>transcribing…</em> : entry.text}
+                  {discard}
+                </div>
+              )
+            })}
+          </div>
+        </section>
         {stripMessage && (
           <div className="error-strip" role="alert">
             <CircleAlert aria-hidden="true" style={{ width: 16, height: 16, flexShrink: 0 }} />

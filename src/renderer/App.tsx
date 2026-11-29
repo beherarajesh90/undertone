@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IPC } from '@shared/ipc'
 import { MAX_CHAT_HEIGHT, MAX_CONTROL_WIDTH, MIN_CONTROL_WIDTH, type AppState, type RendererPatch } from '@shared/state'
+import { latestInterviewerText } from '@shared/transcript'
 import { useAppState } from './state/useAppState'
 import { useAnswer } from './answer/useAnswer'
 import { useAudioPipeline } from './audio/useAudioPipeline'
@@ -56,9 +57,16 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
     void patch({ chatWindowIsExpanded: true, chatExpandedHeight: clamp(height + WINDOW_PADDING_PX, CHAT_MIN_HEIGHT, MAX_CHAT_HEIGHT) })
   })
 
+  // Read through a ref so the callback, and the listeners that hold it, stay the same as lines arrive.
+  const transcriptNow = useRef(state.transcript)
+  transcriptNow.current = state.transcript
+  const [askedAbout, setAskedAbout] = useState('')
+
   const askAndRemember = useCallback(
     (question: string) => {
       setLastQuestion(question)
+      // An empty question means "what should I say next": the answer is about the interviewer's latest words.
+      setAskedAbout(question.trim() || latestInterviewerText(transcriptNow.current))
       void ask(question)
     },
     [ask],
@@ -86,7 +94,7 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
       window.ipc.on(IPC.chatSubmit, () => askAndRemember('')),
       window.ipc.on(IPC.chatClear, () => clear()),
       window.ipc.on(IPC.chatScroll, ({ deltaY }) => {
-        root.current?.querySelector('.messages')?.scrollBy({ top: deltaY, behavior: 'smooth' })
+        root.current?.querySelector('.answer-zone')?.scrollBy({ top: deltaY, behavior: 'smooth' })
       }),
     ]
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe())
@@ -106,6 +114,7 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           modelProgress={modelProgress}
           notice={notice}
           lastQuestion={lastQuestion}
+          askedAbout={askedAbout}
           profileName={state.profileName}
           profileError={audioError ?? profileError}
           autoAnswer={state.autoAnswer}

@@ -33,6 +33,15 @@ export function removeEntry(transcript: readonly TranscriptEntry[], id: string):
   return transcript.filter((entry) => entry.id !== id)
 }
 
+/** The newest finished line the interviewer said, trimmed; empty when there is none. */
+export function latestInterviewerText(transcript: readonly TranscriptEntry[]): string {
+  for (let i = transcript.length - 1; i >= 0; i--) {
+    const entry = transcript[i]
+    if (entry && entry.role === 'them' && entry.status === 'done' && entry.text.trim()) return entry.text.trim()
+  }
+  return ''
+}
+
 /** The single entry point the main process uses to apply renderer-sent transcript operations. */
 export function applyTranscriptOp(transcript: readonly TranscriptEntry[], op: TranscriptOp): TranscriptEntry[] {
   switch (op.op) {
