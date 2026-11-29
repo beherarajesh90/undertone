@@ -5,6 +5,7 @@ const KEYS: ShortcutKey[] = [
   'toggleVisibility',
   'ask',
   'clear',
+  'discardQuestion',
   'toggleSession',
   'moveUp',
   'moveDown',

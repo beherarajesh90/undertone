@@ -48,7 +48,7 @@ import { createTrustedUrlCheck } from './trust'
 import { contentProtectionFor } from './overlay/window-options'
 import type { AnswerProvider, Screenshot } from '@shared/providers'
 import { RendererPatchSchema, type AppState, type ShortcutKey } from '@shared/state'
-import { applyTranscriptOp } from '@shared/transcript'
+import { applyTranscriptOp, removeLastInterviewerEntry } from '@shared/transcript'
 import { createStore } from './state/store'
 import { createOverlayManager, type OverlayWindow } from './overlay/manager'
 import type { OverlayKind, OverlayWindowOptions } from './overlay/window-options'
@@ -449,6 +449,12 @@ async function main(): Promise<void> {
       broadcast(IPC.chatSubmit, undefined)
     },
     clear: () => broadcast(IPC.chatClear, undefined),
+    discardQuestion: () => {
+      // A mishearing must not reach the next prompt, fire a pending auto-answer, or stay on screen.
+      store.patch({ transcript: removeLastInterviewerEntry(store.get().transcript) })
+      autoAnswer.cancel()
+      broadcast(IPC.chatClear, undefined)
+    },
     toggleSession: toggleListening,
     moveUp: () => manager.moveControlBy({ deltaY: -MOVE_STEP_PX }),
     moveDown: () => manager.moveControlBy({ deltaY: MOVE_STEP_PX }),

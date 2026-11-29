@@ -11,6 +11,7 @@ export const ShortcutsSchema = z.object({
   toggleVisibility: z.string().default('CommandOrControl+\\'),
   ask: z.string().default('CommandOrControl+Enter'),
   clear: z.string().default('CommandOrControl+R'),
+  discardQuestion: z.string().default('CommandOrControl+Shift+R'),
   toggleSession: z.string().default('CommandOrControl+Shift+\\'),
   moveUp: z.string().default('CommandOrControl+Up'),
   moveDown: z.string().default('CommandOrControl+Down'),
