@@ -3,9 +3,9 @@ import { z } from 'zod'
 export const MAX_TRANSCRIPT_ENTRIES = 200
 export const MAX_TRANSCRIPT_TEXT_CHARS = 4000
 export const MAX_CHAT_HEIGHT = 1200
-export const MIN_CONTROL_WIDTH = 200
+export const MIN_CONTROL_WIDTH = 40
 export const MAX_CONTROL_WIDTH = 800
-export const DEFAULT_CONTROL_WIDTH = 320
+export const DEFAULT_CONTROL_WIDTH = 54
 
 export const ShortcutsSchema = z.object({
   toggleVisibility: z.string().default('CommandOrControl+\\'),

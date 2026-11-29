@@ -20,12 +20,9 @@ const CHAT_GAP_PX = 6
 
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max)
 
-/** On the top edge of the work area, just right of a chat panel that is centred on the display. */
-export function initialControlPosition(display: DisplayLike, chatWidth: number): Point {
-  return {
-    x: display.bounds.x + Math.round((display.bounds.width + chatWidth) / 2) + CHAT_GAP_PX,
-    y: display.workArea.y,
-  }
+/** The top-left corner of the work area. */
+export function initialControlPosition(display: DisplayLike): Point {
+  return { x: display.workArea.x, y: display.workArea.y }
 }
 
 /** Keeps a window fully inside the display's work area. */
@@ -39,11 +36,12 @@ export function clampToWorkArea(rect: Rect, display: DisplayLike): Rect {
 }
 
 /**
- * Position for the chat panel: on the control bar's top edge, left of it with a small gap, so the
- * answer starts as high as the bar does. When the left side is off the work area, it goes to the right.
+ * Position for the chat panel: on the control bar's top edge, right of it with a small gap, so the
+ * answer starts as high as the bar does. When the right side is off the work area, it goes to the left.
  */
 export function chatAnchorFor(control: Rect, chat: Size, workArea: Rect): Rect {
-  const left = control.x - CHAT_GAP_PX - chat.width
-  const x = left >= workArea.x ? left : control.x + control.width + CHAT_GAP_PX
+  const right = control.x + control.width + CHAT_GAP_PX
+  const fitsRight = right + chat.width <= workArea.x + workArea.width
+  const x = fitsRight ? right : control.x - CHAT_GAP_PX - chat.width
   return { x, y: control.y, width: chat.width, height: chat.height }
 }

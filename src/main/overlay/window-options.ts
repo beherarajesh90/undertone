@@ -2,7 +2,8 @@ import { MAX_CHAT_HEIGHT, type AppState } from '@shared/state'
 import { APP_NAME } from '@shared/brand'
 import type { Point, Size } from './geometry'
 
-export const CONTROL_SIZE: Size = { width: 320, height: 50 }
+/** A vertical bar: narrow, and tall enough for the logo and three buttons (see `.pill` in styles.css). */
+export const CONTROL_SIZE: Size = { width: 54, height: 164 }
 export const CHAT_WIDTH = 540
 export const CHAT_MIN_HEIGHT = 140
 

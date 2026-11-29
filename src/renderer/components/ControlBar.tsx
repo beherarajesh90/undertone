@@ -81,7 +81,7 @@ export function ControlBar({
         <div className="pill-actions">
           <button
             type="button"
-            className={`btn ask ${showChat ? 'grey' : 'accent'}`}
+            className={`btn ask ${showChat ? 'grey' : 'accent'}${isAnswering && !showChat ? ' answering' : ''}`}
             aria-label={showChat ? 'Hide' : 'Ask'}
             tabIndex={-1}
             onClick={onToggleChat}

@@ -72,7 +72,7 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
   function ensureWindows(state: AppState): { control: OverlayWindow; chat: OverlayWindow } {
     let control = live('control')
     if (!control) {
-      const position = initialControlPosition(deps.primaryDisplay(), CHAT_WIDTH)
+      const position = initialControlPosition(deps.primaryDisplay())
       sizes.control = { width: state.controlWidth, height: CONTROL_SIZE.height }
       control = deps.createWindow('control', overlayWindowOptions('control', state, position))
       control.setAlwaysOnTop(true, 'screen-saver')
@@ -186,7 +186,7 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
     resetControlPosition() {
       const control = live('control')
       if (!control) return
-      placeControl(initialControlPosition(deps.displayMatching(control.getBounds()), CHAT_WIDTH))
+      placeControl(initialControlPosition(deps.displayMatching(control.getBounds())))
     },
 
     dispose() {
