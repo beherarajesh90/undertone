@@ -19,6 +19,8 @@ export interface AnswerProvider {
   stream(request: AnswerRequest, signal?: AbortSignal): AsyncIterable<string>
   /** Prepares anything long-lived ahead of the first ask, such as a child process. */
   warm?(profile: string | null): void
+  /** Forgets the conversation so far; the next ask starts clean. */
+  reset?(): void
   /** Releases anything long-lived, such as a child process. */
   dispose?(): Promise<void>
 }

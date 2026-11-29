@@ -122,6 +122,11 @@ export class ClaudeCodeProvider implements AnswerProvider {
     this.ensureSession(this.systemFor(profile))
   }
 
+  /** Kills the process, and with it everything it remembers; the next ask or warm-up starts a fresh one. */
+  reset(): void {
+    if (this.session) this.dropSession(this.session)
+  }
+
   /** Ends the CLI process; the next ask starts a fresh one. */
   async dispose(): Promise<void> {
     if (this.session) this.dropSession(this.session)

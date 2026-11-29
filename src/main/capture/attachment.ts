@@ -12,6 +12,8 @@ export interface ScreenshotAttachment {
   toggle(): Promise<void>
   /** Hands over the queued screenshot, once. */
   take(): Screenshot | null
+  /** Drops the queued screenshot, if any. */
+  clear(): void
 }
 
 const describe = (error: unknown): string => (error instanceof Error ? error.message : String(error))
@@ -46,6 +48,12 @@ export function createScreenshotAttachment(deps: ScreenshotAttachmentDeps): Scre
       queued = null
       deps.onChange(false)
       return taken
+    },
+
+    clear() {
+      if (!queued) return
+      queued = null
+      deps.onChange(false)
     },
   }
 }

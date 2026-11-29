@@ -47,6 +47,8 @@ export interface ChatPanelProps {
   onToggleScreenUse?(): void
   /** Queues a fresh screenshot for the next question, or removes the queued one. */
   onToggleScreenshot?(): void
+  /** Ends this session and starts a fresh one: transcript, answer and what the model remembers are gone. */
+  onNewSession?(): void
   onPickProfile?(): void
   onClearProfile?(): void
   onDismissProfileError?(): void
@@ -92,6 +94,7 @@ export function ChatPanel(props: ChatPanelProps) {
         : [{ kind: 'separator' } as const, { kind: 'action', label: 'Upload resume (.txt, .md or .pdf)', onSelect: props.onPickProfile } as const]
       : []),
     { kind: 'separator' },
+    ...(props.onNewSession ? [{ kind: 'action', label: 'New session (clears everything so far)', onSelect: props.onNewSession } as const] : []),
     { kind: 'action', label: 'Clear answer', onSelect: props.onClear },
     ...(props.onQuit ? [{ kind: 'action', label: 'Quit', onSelect: props.onQuit } as const] : []),
   ]

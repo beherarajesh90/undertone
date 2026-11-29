@@ -62,6 +62,7 @@ import { extractProfileText, loadProfile, saveProfile, PROFILE_EXTENSIONS, type 
 import { renderTrayIconPng } from './tray/icon'
 import { trayMenuTemplate } from './tray/menu'
 import { selectLoopbackSource } from './capture/sources'
+import { createSessionReset } from './session/reset'
 import { createScreenshotAttachment } from './capture/attachment'
 import { captureScreenshot } from './capture/screenshot'
 import { BrowserLocator, powershellPathFor } from './capture/browser-locator'
@@ -438,18 +439,44 @@ async function main(): Promise<void> {
     }),
   })
 
-  function toggleListening(): void {
-    const state = store.get()
-    const starting = !state.isListening
-    if (starting) warmProvider()
+  // A session leaves more behind than the transcript: what the models remember, which questions were
+  // already answered, the answer on screen and a queued screenshot. All of it goes together.
+  const resetSession = createSessionReset({
+    cancelAnswer: () => {
+      const id = answers.inFlightId()
+      if (id) answers.cancel(id)
+    },
+    forgetModelContext: () => {
+      provider?.reset?.()
+      judgeProvider?.reset?.()
+    },
+    forgetAskedQuestions: () => autoAnswer.reset(),
+    dropQueuedScreenshot: () => screenshotAttachment.clear(),
+    clearAnswer: () => broadcast(IPC.chatClear, undefined),
+    warm: warmProvider,
+  })
+
+  /** Ends whatever session is running and starts a fresh one, listening. */
+  function startNewSession(): void {
+    resetSession()
     store.patch({
-      isListening: starting,
-      transcript: starting ? [] : state.transcript,
-      showChat: starting ? true : state.showChat,
-      sessionStartedAt: starting ? new Date().toISOString() : state.sessionStartedAt,
+      isListening: true,
+      transcript: [],
+      showChat: true,
+      isAnswering: false,
+      sessionStartedAt: new Date().toISOString(),
       meHasVoiceActivity: false,
       themHasVoiceActivity: false,
     })
+  }
+
+  function toggleListening(): void {
+    const state = store.get()
+    if (!state.isListening) {
+      startNewSession()
+      return
+    }
+    store.patch({ isListening: false, meHasVoiceActivity: false, themHasVoiceActivity: false })
   }
 
   const discardLine = createDiscard({
@@ -468,6 +495,7 @@ async function main(): Promise<void> {
     clear: () => broadcast(IPC.chatClear, undefined),
     discardLine: () => discardLine(),
     attachScreenshot: () => void screenshotAttachment.toggle(),
+    newSession: startNewSession,
     toggleSession: toggleListening,
     moveUp: () => manager.moveControlBy({ deltaY: -MOVE_STEP_PX }),
     moveDown: () => manager.moveControlBy({ deltaY: MOVE_STEP_PX }),
@@ -570,6 +598,7 @@ async function main(): Promise<void> {
     })
     onGuarded(IPC.transcriptDiscard, (payload) => discardLine(TranscriptDiscardSchema.parse(payload).id))
     onGuarded(IPC.screenshotToggle, () => void screenshotAttachment.toggle())
+    onGuarded(IPC.sessionNew, () => startNewSession())
     onGuarded(IPC.openSettings, () => openSettings())
     ipcMain.handle(IPC.appInfo, (event) => {
       guard(event)

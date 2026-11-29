@@ -28,6 +28,7 @@ const SEND_CHANNELS = new Set<string>([
   IPC.toggleChat,
   IPC.transcriptDiscard,
   IPC.screenshotToggle,
+  IPC.sessionNew,
   IPC.quit,
 ])
 const EVENT_CHANNELS = new Set<string>([

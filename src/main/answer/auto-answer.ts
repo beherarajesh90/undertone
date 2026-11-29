@@ -53,6 +53,8 @@ export interface AutoAnswerScheduler {
    */
   onLineDiscarded(text: string): void
   cancel(): void
+  /** Cancels and also forgets what was answered or judged, for the start of a new session. */
+  reset(): void
 }
 
 const normalise = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim()
@@ -133,6 +135,13 @@ export function createAutoAnswerScheduler(deps: AutoAnswerDeps): AutoAnswerSched
     timer = setTimer(() => void commit(), delayMs)
   }
 
+  const cancel = () => {
+    pending = false
+    candidate = ''
+    judging = null
+    disarm()
+  }
+
   return {
     onInterviewerLine(text) {
       const line = text.trim()
@@ -188,11 +197,12 @@ export function createAutoAnswerScheduler(deps: AutoAnswerDeps): AutoAnswerSched
         disarm()
       } else if (pending && !interviewerSpeaking) startJudge()
     },
-    cancel() {
-      pending = false
-      candidate = ''
-      judging = null
-      disarm()
+    cancel,
+
+    reset() {
+      cancel()
+      lastAnswered = null
+      lastJudged = null
     },
   }
 }
