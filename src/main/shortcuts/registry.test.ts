@@ -27,6 +27,10 @@ describe('shortcutsToRegister', () => {
     expect(r.clear).toBe(true)
     expect(r.scrollDown).toBe(true)
   })
+  it('registers discardQuestion only when the chat is shown', () => {
+    expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true, showChat: true })).discardQuestion).toBe(true)
+    expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true })).discardQuestion).toBe(false)
+  })
   it('registers nothing while the user is recording a new shortcut', () => {
     const r = shortcutsToRegister(
       state({ windowsLoaded: true, isListening: true, showChat: true, isRecordingShortcut: true }),
