@@ -72,7 +72,7 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
   function ensureWindows(state: AppState): { control: OverlayWindow; chat: OverlayWindow } {
     let control = live('control')
     if (!control) {
-      const position = initialControlPosition(deps.primaryDisplay(), CONTROL_SIZE.width)
+      const position = initialControlPosition(deps.primaryDisplay(), CHAT_WIDTH)
       sizes.control = { width: state.controlWidth, height: CONTROL_SIZE.height }
       control = deps.createWindow('control', overlayWindowOptions('control', state, position))
       control.setAlwaysOnTop(true, 'screen-saver')
@@ -123,7 +123,8 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
     const chat = live('chat')
     if (!control || !chat) return
     const current = chat.getBounds()
-    const anchored = chatAnchorFor({ ...control.getBounds(), ...sizes.control }, sizes.chat)
+    const controlRect = { ...control.getBounds(), ...sizes.control }
+    const anchored = chatAnchorFor(controlRect, sizes.chat, deps.displayMatching(controlRect).workArea)
     const target = clampToWorkArea(anchored, deps.displayMatching(anchored))
     if (target.x !== current.x || target.y !== current.y) chat.setBounds(target)
   }
@@ -185,7 +186,7 @@ export function createOverlayManager(deps: OverlayManagerDeps): OverlayManager {
     resetControlPosition() {
       const control = live('control')
       if (!control) return
-      placeControl(initialControlPosition(deps.displayMatching(control.getBounds()), CONTROL_SIZE.width))
+      placeControl(initialControlPosition(deps.displayMatching(control.getBounds()), CHAT_WIDTH))
     },
 
     dispose() {

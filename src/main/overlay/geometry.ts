@@ -16,16 +16,15 @@ export interface DisplayLike {
   workArea: Rect
 }
 
-const TOP_MARGIN_PX = 25
 const CHAT_GAP_PX = 6
 
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max)
 
-/** Centre of the display horizontally, just below the top of the work area. */
-export function initialControlPosition(display: DisplayLike, width: number): Point {
+/** On the top edge of the work area, just right of a chat panel that is centred on the display. */
+export function initialControlPosition(display: DisplayLike, chatWidth: number): Point {
   return {
-    x: display.bounds.x + Math.round((display.bounds.width - width) / 2),
-    y: display.workArea.y + TOP_MARGIN_PX,
+    x: display.bounds.x + Math.round((display.bounds.width + chatWidth) / 2) + CHAT_GAP_PX,
+    y: display.workArea.y,
   }
 }
 
@@ -39,12 +38,12 @@ export function clampToWorkArea(rect: Rect, display: DisplayLike): Rect {
   }
 }
 
-/** Position for the chat panel: horizontally centred under the control bar with a small gap. */
-export function chatAnchorFor(control: Rect, chat: Size): Rect {
-  return {
-    x: control.x + Math.round((control.width - chat.width) / 2),
-    y: control.y + control.height + CHAT_GAP_PX,
-    width: chat.width,
-    height: chat.height,
-  }
+/**
+ * Position for the chat panel: on the control bar's top edge, left of it with a small gap, so the
+ * answer starts as high as the bar does. When the left side is off the work area, it goes to the right.
+ */
+export function chatAnchorFor(control: Rect, chat: Size, workArea: Rect): Rect {
+  const left = control.x - CHAT_GAP_PX - chat.width
+  const x = left >= workArea.x ? left : control.x + control.width + CHAT_GAP_PX
+  return { x, y: control.y, width: chat.width, height: chat.height }
 }
