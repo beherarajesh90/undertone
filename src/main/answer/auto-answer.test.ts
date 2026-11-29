@@ -216,6 +216,43 @@ describe('createAutoAnswerScheduler', () => {
     })
   })
 
+  describe('reset', () => {
+    it('answers a question again that was answered in the session before', () => {
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger })
+      scheduler.onInterviewerLine('Tell me about yourself')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      expect(trigger).toHaveBeenCalledTimes(1)
+      scheduler.reset()
+      scheduler.onInterviewerLine('Tell me about yourself')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      expect(trigger).toHaveBeenCalledTimes(2)
+    })
+
+    it('drops a pending question', () => {
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger })
+      scheduler.onInterviewerLine('And why now?')
+      scheduler.reset()
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS * 2)
+      expect(trigger).not.toHaveBeenCalled()
+    })
+
+    it('does not tell the judge about an answer from the session before', async () => {
+      const judge = vi.fn(async (_input: JudgeInput) => ({ isAsk: true, directedAtUser: true, complete: true, action: 'answer' as const, score: 0.9, questionText: null }))
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger, judge, getContext: () => ({ turns: [], userName: null }) })
+      scheduler.onInterviewerLine('Walk me through your last project.')
+      await vi.advanceTimersByTimeAsync(AUTO_ANSWER_DELAY_MS)
+      scheduler.reset()
+      judge.mockClear()
+      scheduler.onInterviewerLine('Walk me through your last project.')
+      await vi.advanceTimersByTimeAsync(AUTO_ANSWER_DELAY_MS)
+      const input = judge.mock.calls[0]?.[0]
+      expect(input?.context.lastAnswered).toBeNull()
+    })
+  })
+
   it('cancel drops a pending question', () => {
     const trigger = vi.fn()
     const scheduler = createAutoAnswerScheduler({ trigger })

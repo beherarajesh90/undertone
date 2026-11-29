@@ -34,6 +34,16 @@ describe('createScreenshotAttachment', () => {
     expect(attachment.take()).toBeNull()
   })
 
+  it('clear drops a queued screenshot and says so, and is quiet when nothing is queued', async () => {
+    const { attachment, deps } = setup()
+    attachment.clear()
+    expect(deps.onChange).not.toHaveBeenCalled()
+    await attachment.toggle()
+    attachment.clear()
+    expect(deps.onChange).toHaveBeenLastCalledWith(false)
+    expect(attachment.take()).toBeNull()
+  })
+
   it('takes nothing when nothing was queued', () => {
     const { attachment, deps } = setup()
     expect(attachment.take()).toBeNull()

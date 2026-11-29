@@ -34,6 +34,22 @@ const openMenu = () => {
   return screen.getByRole('menu')
 }
 
+describe('ChatPanel new session', () => {
+  it('offers New session in the menu and calls the handler', () => {
+    const onNewSession = vi.fn()
+    setup({ onNewSession })
+    const menu = openMenu()
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /new session/i }))
+    expect(onNewSession).toHaveBeenCalledTimes(1)
+  })
+
+  it('has no New session item without a handler', () => {
+    setup()
+    const menu = openMenu()
+    expect(within(menu).queryByRole('menuitem', { name: /new session/i })).toBeNull()
+  })
+})
+
 describe('ChatPanel screenshot button', () => {
   it('is absent unless a handler is given', () => {
     setup()

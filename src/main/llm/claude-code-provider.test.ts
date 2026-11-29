@@ -142,6 +142,23 @@ describe('ClaudeCodeProvider', () => {
     expect(spawn).toHaveBeenCalledTimes(2)
   })
 
+  it('reset forgets the conversation: the old process is killed and the next ask starts fresh with the full transcript', async () => {
+    const { provider, spawn, children } = setup(reply('ok'))
+    const lines = [entry('a', 'them', 'Why this role?')]
+    await collect(provider.stream({ question: 'q1', transcript: lines }))
+    provider.reset()
+    expect(children[0]!.kill).toHaveBeenCalled()
+    await collect(provider.stream({ question: 'q2', transcript: lines }))
+    expect(spawn).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(children[1]!.lines[0]!).message.content[0].text).toContain('Why this role?')
+  })
+
+  it('reset with no live process does nothing', () => {
+    const { provider, spawn } = setup(reply('ok'))
+    expect(() => provider.reset()).not.toThrow()
+    expect(spawn).not.toHaveBeenCalled()
+  })
+
   it('starts the CLI in the given working directory', async () => {
     const children: FakeChild[] = []
     const spawn = vi.fn<SpawnLike>(() => {

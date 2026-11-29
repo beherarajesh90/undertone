@@ -19,6 +19,10 @@ describe('RendererPatchSchema', () => {
     expect(() => RendererPatchSchema.parse({ screenshotQueued: true })).toThrow()
   })
 
+  it('has a default shortcut for a new session', () => {
+    expect(defaultState().shortcuts.newSession).toBe('CommandOrControl+Alt+N')
+  })
+
   it('lets the renderer report the measured control bar width within bounds', () => {
     expect(defaultState().controlWidth).toBe(54)
     expect(RendererPatchSchema.parse({ controlWidth: 410 })).toEqual({ controlWidth: 410 })
