@@ -25,7 +25,8 @@ export function shortcutsToRegister(state: AppState): ShortcutEnablement {
   const active = loaded && state.isListening
   const chatOpen = active && state.showChat
   return {
-    toggleVisibility: active,
+    // Invisibility is worth switching on before a call starts, so it cannot wait for listening.
+    toggleVisibility: loaded,
     ask: chatOpen,
     clear: chatOpen,
     discardLine: chatOpen,
