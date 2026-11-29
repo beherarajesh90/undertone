@@ -52,6 +52,30 @@ describe('createAnswerService', () => {
     expect(sent[0]).toEqual([IPC.answerStarted, { requestId: 'r1', screenshotAttached: false }])
   })
 
+  it('sends the screenshot the user queued, even with screen use off, without capturing again', async () => {
+    const queued = { dataBase64: 'UVVF', contentType: 'image/png' as const }
+    const takeQueuedScreenshot = vi.fn(() => queued)
+    const { service, sent, send, deps, provider } = setup({ state: { screenUse: 'off' }, takeQueuedScreenshot })
+    await service.ask({ requestId: 'r1', question: 'hi' }, send)
+    expect(deps.capture).not.toHaveBeenCalled()
+    expect(sent[0]).toEqual([IPC.answerStarted, { requestId: 'r1', screenshotAttached: true }])
+    expect((provider.stream as ReturnType<typeof vi.fn>).mock.calls[0]?.[0].screenshot).toEqual(queued)
+  })
+
+  it('prefers the queued screenshot over a fresh capture when screen use is required', async () => {
+    const queued = { dataBase64: 'UVVF', contentType: 'image/png' as const }
+    const { service, send, deps, provider } = setup({ takeQueuedScreenshot: () => queued })
+    await service.ask({ requestId: 'r1', question: 'hi' }, send)
+    expect(deps.capture).not.toHaveBeenCalled()
+    expect((provider.stream as ReturnType<typeof vi.fn>).mock.calls[0]?.[0].screenshot).toEqual(queued)
+  })
+
+  it('falls back to the normal rules when nothing is queued', async () => {
+    const { service, send, deps } = setup({ takeQueuedScreenshot: () => null })
+    await service.ask({ requestId: 'r1', question: 'hi' }, send)
+    expect(deps.capture).toHaveBeenCalledTimes(1)
+  })
+
   it('answers without a screenshot when capture fails', async () => {
     const { service, sent, send, deps } = setup({
       capture: vi.fn(async () => {

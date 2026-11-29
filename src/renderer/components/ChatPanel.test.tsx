@@ -34,6 +34,28 @@ const openMenu = () => {
   return screen.getByRole('menu')
 }
 
+describe('ChatPanel screenshot button', () => {
+  it('is absent unless a handler is given', () => {
+    setup()
+    expect(screen.queryByRole('button', { name: /screenshot/i })).toBeNull()
+  })
+
+  it('offers to attach a screenshot and calls the handler on click', () => {
+    const onToggleScreenshot = vi.fn()
+    setup({ onToggleScreenshot })
+    const button = screen.getByRole('button', { name: 'Attach screenshot' })
+    expect(button.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(button)
+    expect(onToggleScreenshot).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows a queued screenshot as pressed and offers to remove it', () => {
+    setup({ onToggleScreenshot: vi.fn(), screenshotQueued: true })
+    const button = screen.getByRole('button', { name: 'Remove screenshot' })
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+  })
+})
+
 describe('ChatPanel', () => {
   it('renders interviewer lines as plain text and my lines as bubbles, with times and a transcribing placeholder', () => {
     setup({

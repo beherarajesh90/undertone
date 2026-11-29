@@ -31,6 +31,10 @@ describe('shortcutsToRegister', () => {
     expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true, showChat: true })).discardLine).toBe(true)
     expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true })).discardLine).toBe(false)
   })
+  it('registers attachScreenshot only when the chat is shown', () => {
+    expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true, showChat: true })).attachScreenshot).toBe(true)
+    expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true })).attachScreenshot).toBe(false)
+  })
   it('registers nothing while the user is recording a new shortcut', () => {
     const r = shortcutsToRegister(
       state({ windowsLoaded: true, isListening: true, showChat: true, isRecordingShortcut: true }),

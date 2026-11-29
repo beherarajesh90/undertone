@@ -9,6 +9,7 @@ const KEYS: ShortcutKey[] = [
   'ask',
   'clear',
   'discardLine',
+  'attachScreenshot',
   'toggleSession',
   'moveUp',
   'moveDown',

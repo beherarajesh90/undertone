@@ -13,6 +13,12 @@ describe('RendererPatchSchema', () => {
     }
   })
 
+  it('keeps the queued-screenshot flag and its shortcut main-owned and defaulted', () => {
+    expect(defaultState().screenshotQueued).toBe(false)
+    expect(defaultState().shortcuts.attachScreenshot).toBe('CommandOrControl+Shift+S')
+    expect(() => RendererPatchSchema.parse({ screenshotQueued: true })).toThrow()
+  })
+
   it('lets the renderer report the measured control bar width within bounds', () => {
     expect(defaultState().controlWidth).toBe(54)
     expect(RendererPatchSchema.parse({ controlWidth: 410 })).toEqual({ controlWidth: 410 })
