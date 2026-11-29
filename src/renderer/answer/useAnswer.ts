@@ -3,14 +3,32 @@ import { IPC } from '@shared/ipc'
 
 export type AnswerStatus = 'idle' | 'streaming' | 'done' | 'error'
 
+/** An answer from earlier in this session, kept so it can be read again. */
+export interface HistoryEntry {
+  id: string
+  /** What the answer was for: the question typed, or the interviewer's line. */
+  askedAbout: string
+  text: string
+}
+
+/** Enough to go back through a whole interview, without growing without limit. */
+export const MAX_HISTORY = 20
+
 export interface AnswerHandle {
   answer: string
   status: AnswerStatus
   error: string | null
   /** Whether the main process attached a screenshot to the current question. */
   screenshotAttached: boolean
-  ask(question: string): Promise<void>
+  /** What the current answer is for. */
+  askedAbout: string
+  /** Earlier answers of this session, oldest first. The current answer is not in it. */
+  history: HistoryEntry[]
+  ask(question: string, askedAbout?: string): Promise<void>
+  /** Throws the current answer away. Earlier answers stay. */
   clear(): void
+  /** Forgets the current answer and every earlier one. */
+  reset(): void
 }
 
 const newRequestId = (): string =>
@@ -24,8 +42,30 @@ export function useAnswer(): AnswerHandle {
   const [status, setStatus] = useState<AnswerStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [screenshotAttached, setScreenshotAttached] = useState(false)
+  const [askedAbout, setAskedAbout] = useState('')
+  const [history, setHistory] = useState<HistoryEntry[]>([])
   const currentRequest = useRef<string | null>(null)
   const streaming = useRef(false)
+  // The callbacks below must see the current answer without being recreated on every chunk.
+  const answerText = useRef('')
+  const askedText = useRef('')
+
+  const showAnswer = useCallback((text: string) => {
+    answerText.current = text
+    setAnswer(text)
+  }, [])
+
+  const reset = useCallback(() => {
+    currentRequest.current = null
+    streaming.current = false
+    showAnswer('')
+    askedText.current = ''
+    setAskedAbout('')
+    setError(null)
+    setScreenshotAttached(false)
+    setStatus('idle')
+    setHistory([])
+  }, [showAnswer])
 
   useEffect(() => {
     const isCurrent = (requestId: string) => requestId === currentRequest.current
@@ -34,7 +74,7 @@ export function useAnswer(): AnswerHandle {
         if (isCurrent(requestId)) setScreenshotAttached(attached)
       }),
       window.ipc.on(IPC.answerChunk, ({ requestId, text }) => {
-        if (isCurrent(requestId)) setAnswer((previous) => previous + text)
+        if (isCurrent(requestId)) showAnswer(answerText.current + text)
       }),
       window.ipc.on(IPC.answerDone, ({ requestId }) => {
         if (!isCurrent(requestId)) return
@@ -47,9 +87,10 @@ export function useAnswer(): AnswerHandle {
         setStatus('error')
         setError(message)
       }),
+      window.ipc.on(IPC.sessionReset, () => reset()),
     ]
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe())
-  }, [])
+  }, [reset, showAnswer])
 
   /** Cancels whatever is streaming right now. Fire and forget: main stops the stream on its side. */
   const cancelCurrent = useCallback(() => {
@@ -60,13 +101,21 @@ export function useAnswer(): AnswerHandle {
   }, [])
 
   const ask = useCallback(
-    async (question: string) => {
+    async (question: string, about = '') => {
       cancelCurrent()
+      // The answer being replaced goes into history, even if it was cut short: it is still worth reading.
+      const earlier = answerText.current.trim()
+      if (earlier && currentRequest.current) {
+        const entry: HistoryEntry = { id: currentRequest.current, askedAbout: askedText.current, text: earlier }
+        setHistory((previous) => [...previous, entry].slice(-MAX_HISTORY))
+      }
       // Claim the request synchronously so overlapping calls cannot both proceed with the same "previous".
       const requestId = newRequestId()
       currentRequest.current = requestId
       streaming.current = true
-      setAnswer('')
+      askedText.current = about
+      setAskedAbout(about)
+      showAnswer('')
       setError(null)
       setScreenshotAttached(false)
       setStatus('streaming')
@@ -79,17 +128,19 @@ export function useAnswer(): AnswerHandle {
         setError(describe(cause))
       }
     },
-    [cancelCurrent],
+    [cancelCurrent, showAnswer],
   )
 
   const clear = useCallback(() => {
     cancelCurrent()
     currentRequest.current = null
-    setAnswer('')
+    showAnswer('')
+    askedText.current = ''
+    setAskedAbout('')
     setError(null)
     setScreenshotAttached(false)
     setStatus('idle')
-  }, [cancelCurrent])
+  }, [cancelCurrent, showAnswer])
 
-  return { answer, status, error, screenshotAttached, ask, clear }
+  return { answer, status, error, screenshotAttached, askedAbout, history, ask, clear, reset }
 }

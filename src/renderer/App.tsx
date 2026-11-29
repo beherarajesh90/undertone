@@ -46,7 +46,7 @@ function ControlScreen({ state, patch }: { state: AppState; patch: Patch }) {
 }
 
 function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
-  const { answer, status, error, screenshotAttached, ask, clear } = useAnswer()
+  const { answer, status, error, screenshotAttached, askedAbout, history, ask, clear } = useAnswer()
   const { error: audioError, modelStatus, modelProgress, notice } = useAudioPipeline(state, patch)
   const root = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -60,14 +60,12 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
   // Read through a ref so the callback, and the listeners that hold it, stay the same as lines arrive.
   const transcriptNow = useRef(state.transcript)
   transcriptNow.current = state.transcript
-  const [askedAbout, setAskedAbout] = useState('')
 
   const askAndRemember = useCallback(
     (question: string) => {
       setLastQuestion(question)
       // An empty question means "what should I say next": the answer is about the interviewer's latest words.
-      setAskedAbout(question.trim() || latestInterviewerText(transcriptNow.current))
-      void ask(question)
+      void ask(question, question.trim() || latestInterviewerText(transcriptNow.current))
     },
     [ask],
   )
@@ -115,6 +113,7 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           notice={notice}
           lastQuestion={lastQuestion}
           askedAbout={askedAbout}
+          history={history}
           profileName={state.profileName}
           profileError={audioError ?? profileError}
           autoAnswer={state.autoAnswer}

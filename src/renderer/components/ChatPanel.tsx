@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowUp, Camera, ChevronDown, CircleAlert, Ellipsis, MessageCircleMore, RotateCw, X } from 'lucide-react'
+import { ArrowUp, Camera, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Ellipsis, MessageCircleMore, RotateCw, X } from 'lucide-react'
 import type { TranscriptEntry } from '@shared/state'
 import { formatRelative } from '@shared/time'
 import type { ModelProgress, ModelStatus } from '../stt/whisper-provider'
+import type { HistoryEntry } from '../answer/useAnswer'
 
 const MB = 1_000_000
 
@@ -30,6 +31,8 @@ export interface ChatPanelProps {
   lastQuestion?: string
   /** What the current answer is for: the question typed, or the interviewer's latest line. */
   askedAbout?: string
+  /** Earlier answers of this session, oldest first, to page back through. */
+  history?: HistoryEntry[]
   profileName?: string | null
   profileError?: string | null
   autoAnswer?: boolean
@@ -80,6 +83,18 @@ export function ChatPanel(props: ChatPanelProps) {
 
   const expanded = transcript.length > 0 || answer.length > 0 || status !== 'idle' || isListening || props.onToggleListening !== undefined
 
+  // Earlier answers of this session, then the current one. The panel follows the newest unless the
+  // user steps back; the choice is dropped as soon as the list changes, so a new answer is always shown.
+  const past = props.history ?? []
+  const items: Array<{ askedAbout: string; text: string; current: boolean }> = [
+    ...past.map((entry) => ({ askedAbout: entry.askedAbout, text: entry.text, current: false })),
+    ...(status !== 'idle' ? [{ askedAbout: props.askedAbout ?? '', text: answer, current: true }] : []),
+  ]
+  const [pick, setPick] = useState<{ count: number; index: number } | null>(null)
+  const index = pick && pick.count === items.length ? Math.min(pick.index, items.length - 1) : items.length - 1
+  const shown = items[index]
+  const isCurrent = shown?.current ?? false
+
   // The newest line is the one that matters, so keep the transcript scrolled to it as lines arrive.
   const transcriptBox = useRef<HTMLDivElement>(null)
   const lastEntry = transcript.at(-1)
@@ -127,17 +142,32 @@ export function ChatPanel(props: ChatPanelProps) {
         {modelStatus === 'loading' && <p className="model-status">{modelLoadingLine(props.modelProgress ?? null)}</p>}
         {props.notice && <p className="model-status">{props.notice}</p>}
         <section className="answer-zone" aria-label="Answer">
-          {status !== 'idle' ? (
-            <div className="answer" aria-live="polite">
-              {props.askedAbout && <span className="asked">{props.askedAbout}</span>}
-              {screenshotAttached && <span className="caption">Screenshot attached</span>}
-              {status === 'streaming' && !answer ? (
+          {shown ? (
+            <div className="answer" aria-live={isCurrent ? 'polite' : 'off'}>
+              <div className="answer-head">
+                {shown.askedAbout && <span className="asked">{shown.askedAbout}</span>}
+                {items.length > 1 && (
+                  <nav className="answer-nav" aria-label="Answer history">
+                    <button type="button" aria-label="Previous answer" title="Previous answer" tabIndex={-1} disabled={index === 0} onClick={() => setPick({ count: items.length, index: index - 1 })}>
+                      <ChevronLeft aria-hidden="true" />
+                    </button>
+                    <span className="position">
+                      {index + 1} of {items.length}
+                    </span>
+                    <button type="button" aria-label="Next answer" title="Next answer" tabIndex={-1} disabled={index === items.length - 1} onClick={() => setPick({ count: items.length, index: index + 1 })}>
+                      <ChevronRight aria-hidden="true" />
+                    </button>
+                  </nav>
+                )}
+              </div>
+              {isCurrent && screenshotAttached && <span className="caption">Screenshot attached</span>}
+              {isCurrent && status === 'streaming' && !answer ? (
                 <p className="thinking">
                   <span className="dot" aria-hidden="true" />
                   <span className="sr-only">Thinking…</span>
                 </p>
               ) : (
-                answer
+                shown.text
               )}
             </div>
           ) : (

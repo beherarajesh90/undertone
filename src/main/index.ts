@@ -465,7 +465,7 @@ async function main(): Promise<void> {
     },
     forgetAskedQuestions: () => autoAnswer.reset(),
     dropQueuedScreenshot: () => screenshotAttachment.clear(),
-    clearAnswer: () => broadcast(IPC.chatClear, undefined),
+    clearAnswer: () => broadcast(IPC.sessionReset, undefined),
     warm: warmProvider,
   })
 

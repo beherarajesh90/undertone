@@ -37,6 +37,7 @@ export const IPC = {
   chatSubmit: 'chat:submit',
   chatClear: 'chat:clear',
   chatScroll: 'chat:scroll',
+  sessionReset: 'session:reset',
   answerStarted: 'answer:started',
   answerChunk: 'answer:chunk',
   answerDone: 'answer:done',

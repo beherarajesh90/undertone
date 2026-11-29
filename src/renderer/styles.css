@@ -469,9 +469,16 @@ button:focus-visible {
 }
 
 /* What the answer is for, so a follow-up never leaves you guessing which question you are reading. */
-.answer-zone .asked {
-  display: block;
+.answer-zone .answer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 6px 24px;
+}
+
+.answer-zone .asked {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -481,6 +488,42 @@ button:focus-visible {
 
 .answer-zone .asked::before {
   content: 'Q · ';
+}
+
+/* Earlier answers of this session: previous / position / next. */
+.answer-nav {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.answer-nav button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  color: inherit;
+}
+
+.answer-nav button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.answer-nav button:hover:not(:disabled) {
+  background: rgba(161, 161, 170, 0.15);
+  color: var(--fg);
+}
+
+.answer-nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .thinking {

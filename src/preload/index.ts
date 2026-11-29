@@ -38,6 +38,7 @@ const EVENT_CHANNELS = new Set<string>([
   IPC.chatSubmit,
   IPC.chatClear,
   IPC.chatScroll,
+  IPC.sessionReset,
   IPC.answerStarted,
   IPC.answerChunk,
   IPC.answerDone,
