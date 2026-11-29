@@ -84,22 +84,22 @@ export function ChatPanel(props: ChatPanelProps) {
   const menu: MenuItem[] = [
     ...(props.onToggleAutoAnswer ? [{ kind: 'check', label: 'Automatic answers', checked: props.autoAnswer ?? false, onSelect: props.onToggleAutoAnswer } as const] : []),
     ...(props.onToggleScreenUse
-      ? [{ kind: 'check', label: 'Send a screenshot with each question', checked: props.screenUse === 'required', onSelect: props.onToggleScreenUse } as const]
+      ? [{ kind: 'check', label: 'Screenshot with every question', checked: props.screenUse === 'required', onSelect: props.onToggleScreenUse } as const]
       : []),
     ...(props.onToggleInvisible ? [{ kind: 'check', label: 'Hidden from screen share', checked: props.isInvisible ?? false, onSelect: props.onToggleInvisible } as const] : []),
     ...(props.onPickProfile
       ? profileName
         ? [
             { kind: 'separator' } as const,
-            { kind: 'label', label: `Resume: ${profileName}` } as const,
-            { kind: 'action', label: 'Replace resume', onSelect: props.onPickProfile } as const,
+            // The file name rides in the tooltip: a row of its own made the menu taller than the chat window.
+            { kind: 'action', label: 'Replace resume', title: `Current resume: ${profileName}`, onSelect: props.onPickProfile } as const,
             ...(props.onClearProfile ? [{ kind: 'action', label: 'Remove resume', onSelect: props.onClearProfile } as const] : []),
           ]
-        : [{ kind: 'separator' } as const, { kind: 'action', label: 'Upload resume (.txt, .md or .pdf)', onSelect: props.onPickProfile } as const]
+        : [{ kind: 'separator' } as const, { kind: 'action', label: 'Upload resume…', onSelect: props.onPickProfile } as const]
       : []),
     ...(props.onEditContext ? [{ kind: 'action', label: props.contextSet ? 'Edit meeting context' : 'Add meeting context', onSelect: props.onEditContext } as const] : []),
     { kind: 'separator' },
-    ...(props.onNewSession ? [{ kind: 'action', label: 'New session (clears everything so far)', onSelect: props.onNewSession } as const] : []),
+    ...(props.onNewSession ? [{ kind: 'action', label: 'New session', onSelect: props.onNewSession } as const] : []),
     { kind: 'action', label: 'Clear answer', onSelect: props.onClear },
     ...(props.onQuit ? [{ kind: 'action', label: 'Quit', onSelect: props.onQuit } as const] : []),
   ]

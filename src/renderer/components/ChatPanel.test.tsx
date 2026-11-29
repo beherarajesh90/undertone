@@ -237,7 +237,7 @@ describe('ChatPanel', () => {
     expect(onPickProfile).toHaveBeenCalledTimes(1)
     rerender(<ChatPanel {...base} profileName="cv.pdf" profileError="Use a .txt, .md or .pdf file" />)
     const menu = openMenu()
-    expect(within(menu).getByText(/cv\.pdf/)).toBeTruthy()
+    expect(within(menu).getByRole('menuitem', { name: /replace resume/i }).getAttribute('title')).toContain('cv.pdf')
     fireEvent.click(within(menu).getByRole('menuitem', { name: /remove resume/i }))
     expect(onClearProfile).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('alert').textContent).toContain('.pdf file')

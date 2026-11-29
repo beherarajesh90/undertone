@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 
 export type MenuItem =
   | { kind: 'check'; label: string; checked: boolean; onSelect(): void }
-  | { kind: 'action'; label: string; onSelect(): void }
+  | { kind: 'action'; label: string; title?: string; onSelect(): void }
   | { kind: 'label'; label: string }
   | { kind: 'separator' }
 
@@ -61,7 +61,7 @@ export function Menu({ trigger, items }: MenuProps) {
                 </li>
               )
             return (
-              <li key={index} role="menuitem" tabIndex={-1} onClick={() => choose(item.onSelect)}>
+              <li key={index} role="menuitem" title={item.title} tabIndex={-1} onClick={() => choose(item.onSelect)}>
                 <span className="spacer" />
                 {item.label}
               </li>
