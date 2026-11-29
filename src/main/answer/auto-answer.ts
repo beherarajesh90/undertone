@@ -46,6 +46,12 @@ export interface AutoAnswerScheduler {
   onInterviewerLine(text: string): void
   onInterviewerActivity(active: boolean): void
   onUserActivity(active: boolean): void
+  /**
+   * The user threw an interviewer line away. Only what depended on that line is dropped: the pending
+   * question when it was part of it, and the memory of having judged or answered it, so the
+   * interviewer repeating the question gets an answer. Other pending questions are untouched.
+   */
+  onLineDiscarded(text: string): void
   cancel(): void
 }
 
@@ -166,6 +172,21 @@ export function createAutoAnswerScheduler(deps: AutoAnswerDeps): AutoAnswerSched
       else if (deps.judge && judging?.candidate === text) {
         void judging.promise.then((route) => decide(text, route))
       }
+    },
+    onLineDiscarded(text) {
+      const line = text.trim()
+      const gone = normalise(line)
+      if (!gone) return
+      const mentions = (seen: string | null): boolean => seen !== null && normalise(seen).includes(gone)
+      if (mentions(lastAnswered)) lastAnswered = null
+      if (mentions(lastJudged)) lastJudged = null
+      if (!mentions(candidate)) return
+      candidate = candidate.includes(line) ? candidate.replace(line, ' ').replace(/\s+/g, ' ').trim() : ''
+      judging = null
+      if (!candidate) {
+        pending = false
+        disarm()
+      } else if (pending && !interviewerSpeaking) startJudge()
     },
     cancel() {
       pending = false

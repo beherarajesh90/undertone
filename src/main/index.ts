@@ -447,7 +447,7 @@ async function main(): Promise<void> {
   const discardLine = createDiscard({
     getTranscript: () => store.get().transcript,
     setTranscript: (transcript) => void store.patch({ transcript }),
-    cancelAutoAnswer: () => autoAnswer.cancel(),
+    forgetInterviewerLine: (text) => autoAnswer.onLineDiscarded(text),
     clearAnswer: () => broadcast(IPC.chatClear, undefined),
   })
 
