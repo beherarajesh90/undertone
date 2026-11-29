@@ -62,6 +62,7 @@ import { extractProfileText, loadProfile, saveProfile, PROFILE_EXTENSIONS, type 
 import { renderTrayIconPng } from './tray/icon'
 import { trayMenuTemplate } from './tray/menu'
 import { selectLoopbackSource } from './capture/sources'
+import { createScreenshotAttachment } from './capture/attachment'
 import { captureScreenshot } from './capture/screenshot'
 import { BrowserLocator, powershellPathFor } from './capture/browser-locator'
 import { topCropFraction } from './capture/page-crop'
@@ -369,10 +370,17 @@ async function main(): Promise<void> {
     }
   }
 
+  const screenshotAttachment = createScreenshotAttachment({
+    capture,
+    onChange: (queued) => void store.patch({ screenshotQueued: queued }),
+    log: { warn: (m) => log.warn(m) },
+  })
+
   const answers = createAnswerService({
     getProvider: () => provider,
     getState: () => store.get(),
     capture,
+    takeQueuedScreenshot: () => screenshotAttachment.take(),
     getProfile: () => profile?.text ?? null,
     log: { warn: (m) => log.warn(m) },
   })
@@ -459,6 +467,7 @@ async function main(): Promise<void> {
     },
     clear: () => broadcast(IPC.chatClear, undefined),
     discardLine: () => discardLine(),
+    attachScreenshot: () => void screenshotAttachment.toggle(),
     toggleSession: toggleListening,
     moveUp: () => manager.moveControlBy({ deltaY: -MOVE_STEP_PX }),
     moveDown: () => manager.moveControlBy({ deltaY: MOVE_STEP_PX }),
@@ -560,6 +569,7 @@ async function main(): Promise<void> {
       if (control && !control.isDestroyed()) manager.setControlPosition(control.getBounds())
     })
     onGuarded(IPC.transcriptDiscard, (payload) => discardLine(TranscriptDiscardSchema.parse(payload).id))
+    onGuarded(IPC.screenshotToggle, () => void screenshotAttachment.toggle())
     onGuarded(IPC.openSettings, () => openSettings())
     ipcMain.handle(IPC.appInfo, (event) => {
       guard(event)

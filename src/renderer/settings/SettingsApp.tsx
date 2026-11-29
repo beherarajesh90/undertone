@@ -349,6 +349,7 @@ const SHORTCUT_LABELS: Record<ShortcutKey, string> = {
   ask: 'Ask for an answer',
   clear: 'Clear the answer',
   discardLine: 'Discard the last transcribed line',
+  attachScreenshot: 'Attach or remove a screenshot for the next question',
   toggleSession: 'Start or stop listening',
   moveUp: 'Move the overlay up',
   moveDown: 'Move the overlay down',

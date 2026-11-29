@@ -27,6 +27,7 @@ export const IPC = {
   openSettings: 'settings:open',
   toggleChat: 'chat:toggle',
   transcriptDiscard: 'transcript:discard',
+  screenshotToggle: 'screenshot:toggle',
   quit: 'app:quit',
   // main → renderer (events)
   stateUpdated: 'state:updated',

@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { ArrowUp, ChevronDown, CircleAlert, Ellipsis, MessageCircleMore, RotateCw, X } from 'lucide-react'
+import { ArrowUp, Camera, ChevronDown, CircleAlert, Ellipsis, MessageCircleMore, RotateCw, X } from 'lucide-react'
 import type { TranscriptEntry } from '@shared/state'
 import { formatRelative } from '@shared/time'
 import type { ModelProgress, ModelStatus } from '../stt/whisper-provider'
@@ -33,6 +33,8 @@ export interface ChatPanelProps {
   autoAnswer?: boolean
   isInvisible?: boolean
   screenUse?: 'off' | 'required'
+  /** A screenshot is queued to go with the next question. */
+  screenshotQueued?: boolean
   onAsk(question: string): void
   onClear(): void
   /** Throws one transcript line away, such as a mishearing. */
@@ -43,6 +45,8 @@ export interface ChatPanelProps {
   onToggleAutoAnswer?(): void
   onToggleInvisible?(): void
   onToggleScreenUse?(): void
+  /** Queues a fresh screenshot for the next question, or removes the queued one. */
+  onToggleScreenshot?(): void
   onPickProfile?(): void
   onClearProfile?(): void
   onDismissProfileError?(): void
@@ -170,6 +174,19 @@ export function ChatPanel(props: ChatPanelProps) {
             aria-label="Question"
             rows={3}
           />
+          {props.onToggleScreenshot && (
+            <button
+              type="button"
+              className={`attach ${props.screenshotQueued ? 'queued' : ''}`}
+              aria-label={props.screenshotQueued ? 'Remove screenshot' : 'Attach screenshot'}
+              aria-pressed={props.screenshotQueued ?? false}
+              title={props.screenshotQueued ? 'Screenshot will go with your next question. Click to remove.' : 'Send a screenshot of your screen with your next question'}
+              tabIndex={-1}
+              onClick={props.onToggleScreenshot}
+            >
+              <Camera aria-hidden="true" style={{ width: 14, height: 14 }} />
+            </button>
+          )}
           <Menu
             items={menu}
             trigger={(triggerProps) => (

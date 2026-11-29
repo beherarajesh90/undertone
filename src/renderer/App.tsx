@@ -111,6 +111,8 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           autoAnswer={state.autoAnswer}
           isInvisible={state.isInvisible}
           screenUse={state.screenUse}
+          screenshotQueued={state.screenshotQueued}
+          onToggleScreenshot={() => window.ipc.send(IPC.screenshotToggle, undefined)}
           onAsk={askAndRemember}
           onClear={clear}
           onDiscardLine={(id) => window.ipc.send(IPC.transcriptDiscard, { id })}

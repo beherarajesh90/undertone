@@ -148,6 +148,7 @@ export interface SendMap {
   [IPC.openSettings]: undefined
   [IPC.toggleChat]: undefined
   [IPC.transcriptDiscard]: TranscriptDiscard
+  [IPC.screenshotToggle]: undefined
   [IPC.quit]: undefined
 }
 

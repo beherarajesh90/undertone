@@ -500,7 +500,7 @@ button:focus-visible {
   width: 100%;
   min-height: 76px;
   resize: none;
-  padding: 10px 44px 10px 8px;
+  padding: 10px 72px 10px 8px;
   font: inherit;
   font-weight: 500;
   font-size: 13px;
@@ -548,6 +548,34 @@ button:focus-visible {
     background-color 150ms,
     color 150ms,
     transform 150ms;
+}
+
+.composer .attach {
+  position: absolute;
+  right: 74px;
+  bottom: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.6);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.composer .attach:hover {
+  background: rgba(161, 161, 170, 0.15);
+  color: var(--fg);
+}
+
+/* A queued screenshot stays lit until the next question uses it. */
+.composer .attach.queued {
+  background: linear-gradient(var(--accent-a), var(--accent-b));
+  box-shadow: 0 0 0 0.5px var(--accent-ring);
+  color: #fff;
 }
 
 .composer .more:hover,

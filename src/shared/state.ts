@@ -12,6 +12,7 @@ export const ShortcutsSchema = z.object({
   ask: z.string().default('CommandOrControl+Enter'),
   clear: z.string().default('CommandOrControl+R'),
   discardLine: z.string().default('CommandOrControl+Shift+R'),
+  attachScreenshot: z.string().default('CommandOrControl+Shift+S'),
   toggleSession: z.string().default('CommandOrControl+Shift+\\'),
   moveUp: z.string().default('CommandOrControl+Up'),
   moveDown: z.string().default('CommandOrControl+Down'),
@@ -52,6 +53,8 @@ export const AppStateSchema = z.object({
   noFocusWhenInvisible: z.boolean().default(false),
   isCapturingScreenshot: z.boolean().default(false),
   isRecordingShortcut: z.boolean().default(false),
+  /** A screenshot is queued to go with the next question. Main-owned. */
+  screenshotQueued: z.boolean().default(false),
   chatWindowIsExpanded: z.boolean().default(false),
   chatExpandedHeight: z.number().int().positive().max(MAX_CHAT_HEIGHT).default(500),
   controlWidth: z.number().int().min(MIN_CONTROL_WIDTH).max(MAX_CONTROL_WIDTH).default(DEFAULT_CONTROL_WIDTH),

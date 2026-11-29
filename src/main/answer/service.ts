@@ -10,6 +10,8 @@ export interface AnswerServiceDeps {
   getProvider?(): AnswerProvider | null
   getState(): AppState
   capture(): Promise<Screenshot>
+  /** A screenshot the user queued for their next question; handed over once. Wins over `capture`. */
+  takeQueuedScreenshot?(): Screenshot | null
   /** The user's resume or notes, when uploaded. */
   getProfile?(): string | null
   log: { warn(message: string): void }
@@ -43,8 +45,8 @@ export function createAnswerService(deps: AnswerServiceDeps): AnswerService {
       inFlight = { requestId, controller }
       const isCurrent = () => inFlight?.requestId === requestId && !controller.signal.aborted
 
-      let screenshot: Screenshot | undefined
-      if (deps.getState().screenUse === 'required') {
+      let screenshot: Screenshot | undefined = deps.takeQueuedScreenshot?.() ?? undefined
+      if (!screenshot && deps.getState().screenUse === 'required') {
         try {
           screenshot = await deps.capture()
         } catch (error) {
