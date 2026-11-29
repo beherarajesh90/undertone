@@ -8,7 +8,7 @@ const KEYS: ShortcutKey[] = [
   'toggleVisibility',
   'ask',
   'clear',
-  'discardQuestion',
+  'discardLine',
   'toggleSession',
   'moveUp',
   'moveDown',

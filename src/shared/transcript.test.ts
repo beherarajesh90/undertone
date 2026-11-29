@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TranscriptEntry } from './state'
-import { addPlaceholder, applyTranscriptOp, removeEntry, removeLastInterviewerEntry, resolveEntry } from './transcript'
+import { addPlaceholder, applyTranscriptOp, removeEntry, resolveEntry } from './transcript'
 
 const sessionStart = Date.parse('2026-10-19T10:00:00.000Z')
 
@@ -52,37 +52,5 @@ describe('applyTranscriptOp', () => {
   it('clears everything', () => {
     const list = applyTranscriptOp([], { op: 'add', id: 'a', role: 'me', startedAt: sessionStart, sessionStartedAt: sessionStart })
     expect(applyTranscriptOp(list, { op: 'clear' })).toEqual([])
-  })
-})
-
-describe('removeLastInterviewerEntry', () => {
-  const entry = (id: string, role: 'me' | 'them', status: 'done' | 'transcribing' = 'done'): TranscriptEntry => ({
-    id,
-    role,
-    createdAt: '2026-10-19T10:00:00.000Z',
-    relativeMs: 0,
-    status,
-    text: id,
-  })
-
-  it('drops the newest interviewer line and keeps everything else in order', () => {
-    const list = [entry('a', 'them'), entry('b', 'me'), entry('c', 'them'), entry('d', 'me')]
-    expect(removeLastInterviewerEntry(list).map((e) => e.id)).toEqual(['a', 'b', 'd'])
-  })
-
-  it('drops an interviewer line that is still being transcribed', () => {
-    const list = [entry('a', 'them'), entry('b', 'them', 'transcribing')]
-    expect(removeLastInterviewerEntry(list).map((e) => e.id)).toEqual(['a'])
-  })
-
-  it('returns the same entries when the interviewer has said nothing', () => {
-    const list = [entry('a', 'me')]
-    expect(removeLastInterviewerEntry(list)).toEqual(list)
-  })
-
-  it('does not mutate its input', () => {
-    const list = [entry('a', 'them')]
-    removeLastInterviewerEntry(list)
-    expect(list).toHaveLength(1)
   })
 })

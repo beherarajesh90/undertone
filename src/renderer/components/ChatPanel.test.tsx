@@ -182,4 +182,26 @@ describe('ChatPanel', () => {
     expect(onClearProfile).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('alert').textContent).toContain('.pdf file')
   })
+
+  it('offers a delete button on every transcript line that discards that line', () => {
+    const onDiscardLine = vi.fn()
+    setup({
+      onDiscardLine,
+      transcript: [
+        entry({ id: '1', role: 'them', text: 'Why this role?' }),
+        entry({ id: '2', role: 'me', text: 'Because growth.' }),
+      ],
+    })
+    const buttons = screen.getAllByRole('button', { name: /delete line/i })
+    expect(buttons).toHaveLength(2)
+    fireEvent.click(buttons[1]!)
+    expect(onDiscardLine).toHaveBeenCalledWith('2')
+    fireEvent.click(buttons[0]!)
+    expect(onDiscardLine).toHaveBeenCalledWith('1')
+  })
+
+  it('shows no delete buttons when discarding is not wired', () => {
+    setup({ transcript: [entry({ id: '1', text: 'Hi there' })] })
+    expect(screen.queryByRole('button', { name: /delete line/i })).toBeNull()
+  })
 })

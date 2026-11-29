@@ -71,3 +71,13 @@ describe('CancelRequestSchema', () => {
     expect(() => CancelRequestSchema.parse({})).toThrow()
   })
 })
+
+describe('TranscriptDiscardSchema', () => {
+  it('accepts only an id', async () => {
+    const { TranscriptDiscardSchema } = await import('./ipc')
+    expect(TranscriptDiscardSchema.parse({ id: 'abc' })).toEqual({ id: 'abc' })
+    expect(() => TranscriptDiscardSchema.parse({})).toThrow()
+    expect(() => TranscriptDiscardSchema.parse({ id: 'abc', extra: 1 })).toThrow()
+    expect(() => TranscriptDiscardSchema.parse({ id: '' })).toThrow()
+  })
+})

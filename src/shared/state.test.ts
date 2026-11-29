@@ -65,7 +65,7 @@ describe('AppState', () => {
     expect(s.transcript).toEqual([])
     expect(s.shortcuts.ask).toBe('CommandOrControl+Enter')
     expect(s.shortcuts.clear).toBe('CommandOrControl+R')
-    expect(s.shortcuts.discardQuestion).toBe('CommandOrControl+Shift+R')
+    expect(s.shortcuts.discardLine).toBe('CommandOrControl+Shift+R')
   })
 
   it('parses a full state object', () => {
