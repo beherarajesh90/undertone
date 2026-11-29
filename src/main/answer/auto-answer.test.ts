@@ -163,6 +163,59 @@ describe('createAutoAnswerScheduler', () => {
     })
   })
 
+  describe('onLineDiscarded', () => {
+    it('drops a pending question when its only line is discarded', () => {
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger })
+      scheduler.onInterviewerLine('Why this role?')
+      scheduler.onLineDiscarded('Why this role?')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS * 2)
+      expect(trigger).not.toHaveBeenCalled()
+    })
+
+    it('keeps a pending question when an unrelated older line is discarded', () => {
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger })
+      scheduler.onInterviewerLine('Why this role?')
+      scheduler.onLineDiscarded('Tell me about yourself')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      expect(trigger).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps the question when only a later line of the same candidate is discarded', () => {
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger })
+      scheduler.onInterviewerLine('Why this role?')
+      scheduler.onInterviewerLine('uh the weather is nice')
+      scheduler.onLineDiscarded('uh the weather is nice')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      expect(trigger).toHaveBeenCalledTimes(1)
+    })
+
+    it('answers the same question again after the answered line was discarded', () => {
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger })
+      scheduler.onInterviewerLine('Why this role?')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      expect(trigger).toHaveBeenCalledTimes(1)
+      scheduler.onLineDiscarded('Why this role?')
+      scheduler.onInterviewerLine('Why this role?')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      expect(trigger).toHaveBeenCalledTimes(2)
+    })
+
+    it('still ignores a repeated question when a different line was discarded', () => {
+      const trigger = vi.fn()
+      const scheduler = createAutoAnswerScheduler({ trigger })
+      scheduler.onInterviewerLine('Why this role?')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      scheduler.onLineDiscarded('Something else entirely')
+      scheduler.onInterviewerLine('Why this role?')
+      vi.advanceTimersByTime(AUTO_ANSWER_DELAY_MS)
+      expect(trigger).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it('cancel drops a pending question', () => {
     const trigger = vi.fn()
     const scheduler = createAutoAnswerScheduler({ trigger })
