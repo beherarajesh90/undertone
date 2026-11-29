@@ -76,6 +76,12 @@ describe('createAnswerService', () => {
     expect(deps.capture).toHaveBeenCalledTimes(1)
   })
 
+  it('passes the user-written context to the provider with each question', async () => {
+    const { service, send, provider } = setup({ state: { screenUse: 'off' }, getContext: () => 'Backend role at Acme.' })
+    await service.ask({ requestId: 'r1', question: 'hi' }, send)
+    expect((provider.stream as ReturnType<typeof vi.fn>).mock.calls[0]?.[0].context).toBe('Backend role at Acme.')
+  })
+
   it('answers without a screenshot when capture fails', async () => {
     const { service, sent, send, deps } = setup({
       capture: vi.fn(async () => {

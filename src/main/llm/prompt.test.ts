@@ -104,6 +104,24 @@ describe('buildMessages', () => {
     expect(systemPromptFor('CV text')).toContain('CV text')
   })
 
+  it('adds the user-written context after the profile, labelled as something to follow for content and style', () => {
+    const { system } = buildMessages({ question: 'q', transcript: [], profile: 'CV text', context: 'Backend role at Acme. Keep answers to two sentences.' })
+    expect(system).toContain('Backend role at Acme. Keep answers to two sentences.')
+    expect(system.indexOf('CV text')).toBeLessThan(system.indexOf('Backend role at Acme'))
+    expect(system).toMatch(/context the user wrote/i)
+    expect(systemPromptFor(null, 'Acme')).toContain('Acme')
+  })
+
+  it('leaves the prompt alone when the context is missing or blank', () => {
+    expect(systemPromptFor(null, null)).toBe(SYSTEM_PROMPT)
+    expect(systemPromptFor(null, '   ')).toBe(SYSTEM_PROMPT)
+    expect(systemPromptFor('CV text', '')).toBe(systemPromptFor('CV text'))
+  })
+
+  it('keeps the context from overriding the rules or inventing experience', () => {
+    expect(systemPromptFor(null, 'Acme')).toMatch(/never (lets|let) you invent experience/i)
+  })
+
   it('uses a default question when the user submits nothing', () => {
     const { messages } = buildMessages({ question: '   ', transcript: [] })
     const text = messages[0]?.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') ?? ''

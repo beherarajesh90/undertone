@@ -159,6 +159,18 @@ describe('ClaudeCodeProvider', () => {
     expect(spawn).not.toHaveBeenCalled()
   })
 
+  it('puts the context in the session prompt and restarts the process when the context changes', async () => {
+    const { provider, spawn, children } = setup(reply('ok'))
+    provider.warm('CV text', 'Backend role at Acme')
+    expect(spawn.mock.calls[0]![1].join(' ')).toContain('Backend role at Acme')
+    expect(await collect(provider.stream({ question: 'q', transcript: [], profile: 'CV text', context: 'Backend role at Acme' }))).toEqual(['ok'])
+    expect(spawn).toHaveBeenCalledTimes(1)
+    await collect(provider.stream({ question: 'q', transcript: [], profile: 'CV text', context: 'Frontend role at Beta' }))
+    expect(children[0]!.kill).toHaveBeenCalled()
+    expect(spawn).toHaveBeenCalledTimes(2)
+    expect(spawn.mock.calls[1]![1].join(' ')).toContain('Frontend role at Beta')
+  })
+
   it('starts the CLI in the given working directory', async () => {
     const children: FakeChild[] = []
     const spawn = vi.fn<SpawnLike>(() => {

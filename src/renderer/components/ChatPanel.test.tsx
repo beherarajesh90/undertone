@@ -34,6 +34,28 @@ const openMenu = () => {
   return screen.getByRole('menu')
 }
 
+describe('ChatPanel meeting context', () => {
+  it('offers to add context when none is set, and opens settings on click', () => {
+    const onEditContext = vi.fn()
+    setup({ onEditContext, contextSet: false })
+    const menu = openMenu()
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /add meeting context/i }))
+    expect(onEditContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers to edit it once set', () => {
+    setup({ onEditContext: vi.fn(), contextSet: true })
+    const menu = openMenu()
+    expect(within(menu).getByRole('menuitem', { name: /edit meeting context/i })).toBeTruthy()
+  })
+
+  it('has no context item without a handler', () => {
+    setup()
+    const menu = openMenu()
+    expect(within(menu).queryByRole('menuitem', { name: /meeting context/i })).toBeNull()
+  })
+})
+
 describe('ChatPanel new session', () => {
   it('offers New session in the menu and calls the handler', () => {
     const onNewSession = vi.fn()

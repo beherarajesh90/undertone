@@ -19,6 +19,11 @@ describe('RendererPatchSchema', () => {
     expect(() => RendererPatchSchema.parse({ screenshotQueued: true })).toThrow()
   })
 
+  it('tracks whether context is set in main-owned state', () => {
+    expect(defaultState().contextSet).toBe(false)
+    expect(() => RendererPatchSchema.parse({ contextSet: true })).toThrow()
+  })
+
   it('has a default shortcut for a new session', () => {
     expect(defaultState().shortcuts.newSession).toBe('CommandOrControl+Alt+N')
   })

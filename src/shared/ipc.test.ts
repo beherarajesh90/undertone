@@ -72,6 +72,17 @@ describe('CancelRequestSchema', () => {
   })
 })
 
+describe('ContextSetSchema', () => {
+  it('accepts text up to the limit and nothing else', async () => {
+    const { ContextSetSchema, MAX_CONTEXT_CHARS } = await import('./ipc')
+    expect(ContextSetSchema.parse({ text: 'Acme' })).toEqual({ text: 'Acme' })
+    expect(ContextSetSchema.parse({ text: '' })).toEqual({ text: '' })
+    expect(() => ContextSetSchema.parse({ text: 'x'.repeat(MAX_CONTEXT_CHARS + 1) })).toThrow()
+    expect(() => ContextSetSchema.parse({ text: 'a', extra: 1 })).toThrow()
+    expect(() => ContextSetSchema.parse({})).toThrow()
+  })
+})
+
 describe('TranscriptDiscardSchema', () => {
   it('accepts only an id', async () => {
     const { TranscriptDiscardSchema } = await import('./ipc')
