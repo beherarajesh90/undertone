@@ -15,6 +15,11 @@ describe('shortcutsToRegister', () => {
     expect(r.ask).toBe(false)
     expect(r.moveUp).toBe(false)
   })
+  it('registers the visibility toggle whenever the windows are loaded, so it works before a session starts', () => {
+    expect(shortcutsToRegister(state({ windowsLoaded: true })).toggleVisibility).toBe(true)
+    expect(shortcutsToRegister(state({ windowsLoaded: true, showChat: true })).toggleVisibility).toBe(true)
+    expect(shortcutsToRegister(state()).toggleVisibility).toBe(false)
+  })
   it('registers movement and visibility while listening', () => {
     const r = shortcutsToRegister(state({ windowsLoaded: true, isListening: true }))
     expect(r.toggleVisibility).toBe(true)
