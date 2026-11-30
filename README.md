@@ -30,7 +30,14 @@ If you have used Cluely, you will feel at home: the pill, the panel, the shortcu
 - **Answers on its own.** When the interviewer asks something and goes quiet, the answer starts streaming without you touching anything. If you start talking first, it starts right away. Turn it off with the Auto button.
 - **Sounds like you.** Upload your resume or notes once; every answer draws on it. Answers are written as spoken, first-person sentences, two to four of them, with no bullet points or assistant tone.
 - **Sees your screen when you want.** With Screen on, a screenshot (with the overlay hidden) goes along with each question, so it can answer about a slide or a coding problem.
-- **Invisible to screen share.** One toggle sets the operating system's content-protection flag, so meeting apps and recorders capture everything except Undertone.
+- **Invisible to screen share, by default.** Undertone starts with the operating system's content-protection flag on, so meeting apps and recorders capture everything except Undertone. You can turn it off with one toggle.
+- **Answer on top, transcript beside it.** The panel puts the answer in the main area and the live transcript in a column on the right. Long answers scroll inside the answer area.
+- **Keeps your answers.** Every answer in a session is kept, so you can page back to an earlier one.
+- **Follow-ups in one click.** Ask for the same answer *Shorter*, with *More detail*, with an *Example*, or *Regenerate* it.
+- **Answers any line you choose.** Click *Answer this line* on a transcript line to answer it, even when automatic answers skipped it.
+- **Context for a meeting.** Besides your resume, write notes for this meeting or mock interview (the role, the company, the topics) and every answer uses them.
+- **Fresh sessions.** *New session* clears the transcript, the answers and the model's memory of the call, and starts listening again.
+- **Send a screenshot on demand.** Attach a screenshot of your current screen to the next question only.
 - **Your choice of model.** Claude Code CLI (no key, uses your Claude login, kept warm for one-to-two-second answers), Anthropic API, OpenAI-compatible servers (OpenRouter, Groq, LM Studio, vLLM) or Ollama. Switch from the Settings window; the key never leaves the main process.
 
 ## Install
@@ -38,7 +45,7 @@ If you have used Cluely, you will feel at home: the pill, the panel, the shortcu
 Requirements: Node.js 22+. Windows 10 or 11 for system-audio capture.
 
 ```bash
-git clone https://github.com/saintAdrian7/undertone.git
+git clone https://github.com/beherarajesh90/undertone.git
 cd undertone
 npm install
 npm run dev
@@ -90,15 +97,63 @@ The build is unsigned and has no installer or auto-update yet, so Windows SmartS
 | Move the pill | Drag it, or `Ctrl+Arrow keys`. Double-click to reset. |
 | Scroll the answer | `Ctrl+Shift+Up/Down` |
 | Clear the answer | `Ctrl+R` or the **⋯** menu |
-| Hide from screen share | `Ctrl+\`, the **⋯** menu, or Settings |
+| Hide from screen share (on by default) | `Ctrl+\`, the **⋯** menu, or Settings |
+| Send a screenshot with the next question | The camera button beside the question box, or `Ctrl+Shift+S`. Press again to remove it. |
+| Answer one transcript line | **Answer this line** on the line |
+| Shorter, longer or different answer | The chips under the answer: **Shorter**, **More detail**, **Example**, **Regenerate** |
+| Look at earlier answers | The arrows above the answer, or `Ctrl+Alt+Left` and `Ctrl+Alt+Right` |
+| Delete a transcript line | **Delete line** on the line, or `Ctrl+Shift+R` for the latest line |
+| Start a new session | **New session** in the **⋯** menu, or `Ctrl+Alt+N` (works even when idle) |
+| Add meeting context | **Add meeting context** in the **⋯** menu, or Settings, Context |
 
-Settings has six sections: General (automatic answers, screenshots, invisibility, focus, accent colour, open at login), Model, Profile (resume preview), Audio (microphone), Shortcuts (click to record, double-click to reset) and About.
+Settings has seven sections: General (automatic answers, screenshots, invisibility, focus, accent colour, open at login), Model, Profile (resume preview), Context (notes for this meeting), Audio (microphone), Shortcuts (click to record, double-click to reset) and About.
+
+### Screen share
+
+Undertone is hidden from screen capture as soon as it starts. To check, share your screen in a test call and confirm the pill and panel do not appear. To show Undertone on purpose, turn off **Hidden from screen share**. The setting is not saved, so every launch starts hidden. A screenshot you send to the model is taken with the overlay out of the picture.
+
+### The panel
+
+The answer fills the main area. The transcript is on the right, with interviewer and **Me** lines. Each line has **Answer this line** and **Delete line** buttons. Above the answer are the arrows for earlier answers. Under it are the follow-up chips. *Shorter* turns an answer into one or two sentences, *More detail* into four to six, and *Example* adds one concrete example from your experience. *Regenerate* asks the same question again. Paging between answers does not call the model.
+
+### Sessions and context
+
+- **New session** (`Ctrl+Alt+N`) cancels any answer in progress, clears the transcript and the answer history, resets the model's memory of the call, drops a queued screenshot, and starts listening. Your resume and meeting context stay.
+- **Meeting context** is free text, up to 8,000 characters. Write it in Settings, Context, or open it from the **⋯** menu, then save. Use it for the role, the company, the interviewer's name, the topics and anything the model should assume. It is saved on your machine and applies to every session until you change or clear it. It goes to the model that writes answers only. Saving an empty box removes it.
+- **Screenshot on demand.** Press the camera button or `Ctrl+Shift+S` and the next question goes with a screenshot of your screen, even when **Screenshot with every question** is off. The button lights up while one is queued. It is used once.
+
+### Shortcuts
+
+| Shortcut | Action | Works when |
+|---|---|---|
+| `Ctrl+\` | Hide Undertone from screen share, or show it | Always |
+| `Ctrl+Shift+\` | Start or stop listening | Always |
+| `Ctrl+Alt+N` | New session | Always |
+| `Ctrl+Enter` | Ask "What should I say next?" | Listening, panel open |
+| `Ctrl+R` | Clear the answer | Listening, panel open |
+| `Ctrl+Shift+R` | Delete the latest transcript line | Listening, panel open |
+| `Ctrl+Shift+S` | Queue a screenshot | Listening, panel open |
+| `Ctrl+Alt+Left` / `Right` | Previous or next answer | Listening, panel open |
+| `Ctrl+Arrow keys` | Move the pill | Listening |
+| `Ctrl+Shift+Up` / `Down` | Scroll the answer | Listening, panel open |
+
+Every shortcut can be changed in Settings, Shortcuts. On macOS, `Ctrl` is `Cmd`.
 
 Global shortcuts are first come, first served across the desktop. If another app owns one, the log reports it and that action stays available from the pill.
 
+## How automatic answers work
+
+1. The interviewer's finished lines are joined into one candidate question.
+2. A free check skips empty text, acknowledgements such as "okay" and "thanks", repeats, and fragments of fewer than four words that do not look like a question.
+3. A fast judge call reads the last eight turns and the candidate. It decides whether the line is a complete question for you. If it fails or takes more than 2.5 seconds, a simple rule on question words and a trailing question mark decides instead.
+4. Undertone waits until the interviewer has been quiet for 1.2 seconds. If you start speaking alone first and the candidate looks like a question, it answers right away.
+5. The answer streams into the panel. Only one answer runs at a time, and the same question is not answered twice in a row. A new session or a deleted line resets that memory.
+
+When it skips a question, press **Answer this line** or `Ctrl+Enter`.
+
 ## Privacy
 
-Audio capture, voice detection and transcription never leave your machine. When an answer is generated, the recent transcript, your resume (if uploaded) and, with Screen on, a screenshot are sent to the model you configured and nowhere else. The resume text and model settings live in the app's user-data folder; an API key saved in Settings is encrypted there with the operating system's key store (DPAPI on Windows, Keychain on macOS) and is never shown back to the interface. Base URLs must be https unless they point at this machine, so a key never travels in the clear. Nothing is fetched at runtime except the Whisper model on first use.
+Audio capture, voice detection and transcription never leave your machine. When an answer is generated, the recent transcript, your resume (if uploaded) and, with Screen on, a screenshot are sent to the model you configured and nowhere else. Meeting context is part of that, and goes to the answer model only. The resume text and model settings live in the app's user-data folder; an API key saved in Settings is encrypted there with the operating system's key store (DPAPI on Windows, Keychain on macOS) and is never shown back to the interface. Base URLs must be https unless they point at this machine, so a key never travels in the clear. Nothing is fetched at runtime except the Whisper model on first use.
 
 ## Please use it fairly
 
