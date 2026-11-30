@@ -52,7 +52,7 @@ export const AppStateSchema = z.object({
   isListening: z.boolean().default(false),
   sessionStartedAt: z.string().nullable().default(null),
   showChat: z.boolean().default(false),
-  isInvisible: z.boolean().default(false),
+  isInvisible: z.boolean().default(true),
   noFocusWhenInvisible: z.boolean().default(false),
   isCapturingScreenshot: z.boolean().default(false),
   isRecordingShortcut: z.boolean().default(false),

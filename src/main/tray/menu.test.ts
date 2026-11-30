@@ -15,15 +15,15 @@ describe('trayMenuTemplate', () => {
     expect(labels(trayMenuTemplate(state(), actions()))).toEqual([
       'Start listening',
       'Show panel',
-      'Enable invisibility',
+      'Disable invisibility',
       'Settings…',
       'separator',
       'Quit Undertone',
     ])
-    expect(labels(trayMenuTemplate(state({ isListening: true, showChat: true, isInvisible: true }), actions()))).toEqual([
+    expect(labels(trayMenuTemplate(state({ isListening: true, showChat: true, isInvisible: false }), actions()))).toEqual([
       'Stop listening',
       'Hide panel',
-      'Disable invisibility',
+      'Enable invisibility',
       'Settings…',
       'separator',
       'Quit Undertone',

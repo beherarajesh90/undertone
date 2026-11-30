@@ -39,7 +39,7 @@ describe('SettingsApp', () => {
     fireEvent.click(await screen.findByRole('switch', { name: /automatic answers/i }))
     await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { autoAnswer: false }))
     fireEvent.click(screen.getByRole('switch', { name: /hidden from screen share/i }))
-    await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { isInvisible: true }))
+    await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { isInvisible: false }))
     fireEvent.click(screen.getByRole('radio', { name: /jade/i }))
     await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { accent: 'jade' }))
   })

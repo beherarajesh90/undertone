@@ -13,14 +13,14 @@ import {
 const state = (patch: Partial<AppState> = {}): AppState => ({ ...defaultState(), ...patch })
 
 describe('contentProtectionFor', () => {
-  it('is off by default', () => {
-    expect(contentProtectionFor(state())).toBe(false)
+  it('is on by default', () => {
+    expect(contentProtectionFor(state())).toBe(true)
   })
-  it('is on when the user enables invisibility', () => {
-    expect(contentProtectionFor(state({ isInvisible: true }))).toBe(true)
+  it('is off when the user turns invisibility off', () => {
+    expect(contentProtectionFor(state({ isInvisible: false }))).toBe(false)
   })
   it('is on while a screenshot is being captured, even when visible', () => {
-    expect(contentProtectionFor(state({ isCapturingScreenshot: true }))).toBe(true)
+    expect(contentProtectionFor(state({ isInvisible: false, isCapturingScreenshot: true }))).toBe(true)
   })
 })
 

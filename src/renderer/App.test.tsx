@@ -52,7 +52,7 @@ describe('App', () => {
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: /more/i }))
     fireEvent.click(screen.getByRole('menuitemcheckbox', { name: /hidden from screen share/i }))
-    await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { isInvisible: true }))
+    await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { isInvisible: false }))
   })
 
   it('hides the panel from its chevron', async () => {
