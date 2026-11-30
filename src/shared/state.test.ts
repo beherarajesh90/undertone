@@ -76,7 +76,7 @@ describe('RendererPatchSchema', () => {
 describe('AppState', () => {
   it('provides safe defaults', () => {
     const s = defaultState()
-    expect(s.isInvisible).toBe(false)
+    expect(s.isInvisible).toBe(true)
     expect(s.noFocusWhenInvisible).toBe(false)
     expect(s.isCapturingScreenshot).toBe(false)
     expect(s.showChat).toBe(false)
@@ -95,9 +95,9 @@ describe('AppState', () => {
 
   it('applies a patch immutably', () => {
     const before = defaultState()
-    const after = applyPatch(before, { isInvisible: true })
-    expect(after.isInvisible).toBe(true)
-    expect(before.isInvisible).toBe(false)
+    const after = applyPatch(before, { isInvisible: false })
+    expect(after.isInvisible).toBe(false)
+    expect(before.isInvisible).toBe(true)
     expect(after).not.toBe(before)
   })
 

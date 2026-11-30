@@ -16,17 +16,17 @@ describe('createStore', () => {
     const store = createStore()
     const listener = vi.fn()
     store.subscribe(listener)
-    const next = store.patch({ isInvisible: true })
-    expect(next.isInvisible).toBe(true)
+    const next = store.patch({ isInvisible: false })
+    expect(next.isInvisible).toBe(false)
     expect(store.get()).toBe(next)
-    expect(listener).toHaveBeenCalledWith(next, expect.objectContaining({ isInvisible: false }))
+    expect(listener).toHaveBeenCalledWith(next, expect.objectContaining({ isInvisible: true }))
   })
 
   it('does not notify when a patch changes nothing', () => {
     const store = createStore()
     const listener = vi.fn()
     store.subscribe(listener)
-    store.patch({ isInvisible: false })
+    store.patch({ isInvisible: true })
     expect(listener).not.toHaveBeenCalled()
   })
 
@@ -35,7 +35,7 @@ describe('createStore', () => {
     const listener = vi.fn()
     const unsubscribe = store.subscribe(listener)
     unsubscribe()
-    store.patch({ isInvisible: true })
+    store.patch({ isInvisible: false })
     expect(listener).not.toHaveBeenCalled()
   })
 
