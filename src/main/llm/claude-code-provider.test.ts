@@ -3,6 +3,7 @@ import { PassThrough } from 'node:stream'
 import { describe, expect, it, vi } from 'vitest'
 import type { TranscriptEntry } from '@shared/state'
 import { ClaudeCodeProvider, type ChildLike, type SpawnLike } from './claude-code-provider'
+import { CODE_OFF_NOTICE } from './prompt'
 
 const delta = (text: string) =>
   JSON.stringify({ type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text } } }) + '\n'
@@ -151,6 +152,25 @@ describe('ClaudeCodeProvider', () => {
     await collect(provider.stream({ question: 'q2', transcript: lines }))
     expect(spawn).toHaveBeenCalledTimes(2)
     expect(JSON.parse(children[1]!.lines[0]!).message.content[0].text).toContain('Why this role?')
+  })
+
+  it('tells the session once that code mode is off after it was asked for code', async () => {
+    const { provider, children } = setup(reply('ok'))
+    await collect(provider.stream({ question: 'q1', transcript: [], modeInstruction: 'Code mode: write Java.' }))
+    await collect(provider.stream({ question: 'q2', transcript: [] }))
+    await collect(provider.stream({ question: 'q3', transcript: [] }))
+    const texts = children[0]!.lines.map((l) => JSON.parse(l).message.content[0].text as string)
+    expect(texts[0]).not.toContain(CODE_OFF_NOTICE)
+    expect(texts[1]).toContain(CODE_OFF_NOTICE)
+    expect(texts[2]).not.toContain(CODE_OFF_NOTICE)
+  })
+
+  it('never sends the code-off notice to a session that was not asked for code', async () => {
+    const { provider, children } = setup(reply('ok'))
+    await collect(provider.stream({ question: 'q1', transcript: [], modeInstruction: 'Code mode: write Java.' }))
+    provider.reset()
+    await collect(provider.stream({ question: 'q2', transcript: [] }))
+    expect(JSON.parse(children[1]!.lines[0]!).message.content[0].text).not.toContain(CODE_OFF_NOTICE)
   })
 
   it('reset with no live process does nothing', () => {
