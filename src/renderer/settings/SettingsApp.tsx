@@ -420,6 +420,8 @@ const SHORTCUT_LABELS: Record<ShortcutKey, string> = {
   moveRight: 'Move the overlay right',
   scrollUp: 'Scroll the answer up',
   scrollDown: 'Scroll the answer down',
+  cycleCodeMode: 'Cycle code mode (Auto, Always, Off)',
+  toggleCodeLanguage: 'Switch code language (Java, Python)',
 }
 
 function ShortcutsPage({ state }: { state: AppState }) {

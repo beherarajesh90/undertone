@@ -23,6 +23,8 @@ export const ShortcutsSchema = z.object({
   moveRight: z.string().default('CommandOrControl+Right'),
   scrollUp: z.string().default('CommandOrControl+Shift+Up'),
   scrollDown: z.string().default('CommandOrControl+Shift+Down'),
+  cycleCodeMode: z.string().default('CommandOrControl+Alt+C'),
+  toggleCodeLanguage: z.string().default('CommandOrControl+Alt+L'),
 })
 
 export type Shortcuts = z.infer<typeof ShortcutsSchema>
@@ -41,6 +43,17 @@ export const TranscriptEntrySchema = z.object({
 })
 
 export type TranscriptEntry = z.infer<typeof TranscriptEntrySchema>
+
+/** auto: code for coding questions only; always: every answer is a coding answer; off: spoken answers only. */
+export const CodeModeSchema = z.enum(['auto', 'always', 'off'])
+export type CodeMode = z.infer<typeof CodeModeSchema>
+export const CodeLanguageSchema = z.enum(['java', 'python'])
+export type CodeLanguage = z.infer<typeof CodeLanguageSchema>
+
+const CODE_MODE_CYCLE: Record<CodeMode, CodeMode> = { auto: 'always', always: 'off', off: 'auto' }
+
+/** The mode after `mode` in the order the shortcut and the menu cycle through. */
+export const nextCodeMode = (mode: CodeMode): CodeMode => CODE_MODE_CYCLE[mode]
 
 const ScreenUseSchema = z.enum(['off', 'required'])
 const ThemeSchema = z.enum(['system', 'light', 'dark'])
@@ -69,6 +82,8 @@ export const AppStateSchema = z.object({
   themHasVoiceActivity: z.boolean().default(false),
   /** Generate an answer on its own when the interviewer asks something and goes quiet. */
   autoAnswer: z.boolean().default(true),
+  codeMode: CodeModeSchema.default('auto'),
+  codeLanguage: CodeLanguageSchema.default('java'),
   /** File name of the uploaded resume or notes, kept by the main process. */
   profileName: z.string().nullable().default(null),
   /** The user wrote meeting context in Settings, kept by the main process. */
@@ -102,6 +117,8 @@ export const RendererPatchSchema = z.strictObject({
   meHasVoiceActivity: z.boolean().optional(),
   themHasVoiceActivity: z.boolean().optional(),
   autoAnswer: z.boolean().optional(),
+  codeMode: CodeModeSchema.optional(),
+  codeLanguage: CodeLanguageSchema.optional(),
   accent: AccentSchema.optional(),
   micDeviceId: z.string().max(200).nullable().optional(),
   openAtLogin: z.boolean().optional(),

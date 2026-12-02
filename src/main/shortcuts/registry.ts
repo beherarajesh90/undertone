@@ -21,6 +21,8 @@ export function shortcutsToRegister(state: AppState): ShortcutEnablement {
       moveRight: false,
       scrollUp: false,
       scrollDown: false,
+      cycleCodeMode: false,
+      toggleCodeLanguage: false,
     }
   }
   const loaded = state.windowsLoaded
@@ -44,6 +46,9 @@ export function shortcutsToRegister(state: AppState): ShortcutEnablement {
     moveRight: active,
     scrollUp: chatOpen,
     scrollDown: chatOpen,
+    // Code mode is set before a coding round as often as during one.
+    cycleCodeMode: loaded,
+    toggleCodeLanguage: loaded,
   }
 }
 

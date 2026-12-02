@@ -49,7 +49,7 @@ import { applyShortcutUpdate } from './shortcuts/update'
 import { createTrustedUrlCheck } from './trust'
 import { contentProtectionFor } from './overlay/window-options'
 import type { AnswerProvider, Screenshot } from '@shared/providers'
-import { RendererPatchSchema, type AppState, type ShortcutKey } from '@shared/state'
+import { RendererPatchSchema, nextCodeMode, type AppState, type ShortcutKey } from '@shared/state'
 import { applyTranscriptOp } from '@shared/transcript'
 import { createStore } from './state/store'
 import { createOverlayManager, type OverlayWindow } from './overlay/manager'
@@ -518,6 +518,8 @@ async function main(): Promise<void> {
     moveRight: () => manager.moveControlBy({ deltaX: MOVE_STEP_PX }),
     scrollUp: () => broadcast(IPC.chatScroll, { deltaY: -SCROLL_STEP_PX }),
     scrollDown: () => broadcast(IPC.chatScroll, { deltaY: SCROLL_STEP_PX }),
+    cycleCodeMode: () => store.patch({ codeMode: nextCodeMode(store.get().codeMode) }),
+    toggleCodeLanguage: () => store.patch({ codeLanguage: store.get().codeLanguage === 'java' ? 'python' : 'java' }),
   }
 
   const shortcuts = createShortcutSyncer({
