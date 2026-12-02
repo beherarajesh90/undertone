@@ -3,6 +3,17 @@ import { createAutoAnswerScheduler, looksLikeQuestion, AUTO_ANSWER_DELAY_MS } fr
 import type { JudgeInput } from './judge'
 
 describe('looksLikeQuestion', () => {
+  it('treats a problem shared in the chat, a doc or on screen as an ask', () => {
+    for (const text of [
+      "I've pasted a question in the chat",
+      'take a look at the problem in the doc',
+      "here's your coding question",
+      'I just shared the problem on my screen',
+    ]) {
+      expect(looksLikeQuestion(text), text).toBe(true)
+    }
+  })
+
   it('accepts direct questions and interview prompts', () => {
     for (const text of [
       'Why do you want this role?',

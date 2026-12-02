@@ -12,6 +12,10 @@ const context = {
 }
 
 describe('buildJudgeMessages', () => {
+  it('tells the judge that announcing a shared problem is an ask', () => {
+    expect(buildJudgeMessages({ candidate: "I've put a question in the chat", context })).toMatch(/shared in the chat, a doc or on screen/)
+  })
+
   it('fences the candidate as data, puts context before it and the rules and schema last', () => {
     const text = buildJudgeMessages({ candidate: 'Why did you leave?', context })
     const candidateAt = text.indexOf('Why did you leave?')
