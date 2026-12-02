@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AppStateSchema, defaultState, applyPatch, RendererPatchSchema, MAX_TRANSCRIPT_ENTRIES, MAX_TRANSCRIPT_TEXT_CHARS, MAX_CHAT_HEIGHT } from './state'
+import { AppStateSchema, defaultState, nextCodeMode, applyPatch, RendererPatchSchema, MAX_TRANSCRIPT_ENTRIES, MAX_TRANSCRIPT_TEXT_CHARS, MAX_CHAT_HEIGHT } from './state'
 
 describe('RendererPatchSchema', () => {
   it('accepts the fields the renderer may change', () => {
@@ -27,6 +27,26 @@ describe('RendererPatchSchema', () => {
   it('has default shortcuts for paging through answers', () => {
     expect(defaultState().shortcuts.answerPrevious).toBe('CommandOrControl+Alt+Left')
     expect(defaultState().shortcuts.answerNext).toBe('CommandOrControl+Alt+Right')
+  })
+
+  it('defaults code mode to auto in Java, with shortcuts to change both', () => {
+    const s = defaultState()
+    expect(s.codeMode).toBe('auto')
+    expect(s.codeLanguage).toBe('java')
+    expect(s.shortcuts.cycleCodeMode).toBe('CommandOrControl+Alt+C')
+    expect(s.shortcuts.toggleCodeLanguage).toBe('CommandOrControl+Alt+L')
+  })
+
+  it('lets the renderer change code mode and language', () => {
+    expect(RendererPatchSchema.parse({ codeMode: 'always', codeLanguage: 'python' })).toEqual({ codeMode: 'always', codeLanguage: 'python' })
+    expect(() => RendererPatchSchema.parse({ codeMode: 'sometimes' })).toThrow()
+    expect(() => RendererPatchSchema.parse({ codeLanguage: 'rust' })).toThrow()
+  })
+
+  it('cycles code mode from auto to always to off and back', () => {
+    expect(nextCodeMode('auto')).toBe('always')
+    expect(nextCodeMode('always')).toBe('off')
+    expect(nextCodeMode('off')).toBe('auto')
   })
 
   it('has a default shortcut for a new session', () => {

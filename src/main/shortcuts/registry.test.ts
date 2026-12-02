@@ -48,6 +48,15 @@ describe('shortcutsToRegister', () => {
     expect(closed.answerPrevious).toBe(false)
     expect(closed.answerNext).toBe(false)
   })
+  it('registers the code mode shortcuts whenever the windows are loaded', () => {
+    for (const key of ['cycleCodeMode', 'toggleCodeLanguage'] as const) {
+      expect(shortcutsToRegister(state({ windowsLoaded: true }))[key]).toBe(true)
+      expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true, showChat: true }))[key]).toBe(true)
+      expect(shortcutsToRegister(state())[key]).toBe(false)
+      expect(shortcutsToRegister(state({ windowsLoaded: true, isRecordingShortcut: true }))[key]).toBe(false)
+    }
+  })
+
   it('registers newSession whenever the windows are loaded, listening or not, chat shown or not', () => {
     expect(shortcutsToRegister(state({ windowsLoaded: true })).newSession).toBe(true)
     expect(shortcutsToRegister(state({ windowsLoaded: true, showChat: true })).newSession).toBe(true)
