@@ -5,8 +5,12 @@ import { formatRelative } from '@shared/time'
 import type { ModelProgress, ModelStatus } from '../stt/whisper-provider'
 import type { HistoryEntry } from '../answer/useAnswer'
 import { FOLLOW_UP_LABELS, type FollowUpKind } from '../answer/followup'
+import { MAX_QUESTION_CHARS } from '@shared/ipc'
+import { AnswerBody } from './AnswerBody'
 
 const MB = 1_000_000
+/** A pasted problem can run long; the count shows only near the limit. */
+const COUNT_FROM_CHARS = 6000
 
 /** "Downloading speech model… 38% (75 of 200 MB)" while bytes are still arriving; the plain line otherwise (cached, or being compiled). */
 export function modelLoadingLine(progress: ModelProgress | null): string {
@@ -192,7 +196,7 @@ export function ChatPanel(props: ChatPanelProps) {
                   <span className="sr-only">Thinking…</span>
                 </p>
               ) : (
-                shown.text
+                <AnswerBody text={shown.text} />
               )}
               {shown.text.trim() !== '' && !(isCurrent && status === 'streaming') && (props.onFollowUp || (isCurrent && status === 'done' && props.onRegenerate)) && (
                 <div className="followups">
@@ -236,7 +240,13 @@ export function ChatPanel(props: ChatPanelProps) {
             placeholder={`Ask about your screen or conversation, or ${isMac ? '⌘' : 'Ctrl'}+Enter for the next thing to say`}
             aria-label="Question"
             rows={3}
+            maxLength={MAX_QUESTION_CHARS}
           />
+          {draft.length > COUNT_FROM_CHARS && (
+            <span className="count" aria-live="polite">
+              {draft.length.toLocaleString('en-US')} / {MAX_QUESTION_CHARS.toLocaleString('en-US')}
+            </span>
+          )}
           {props.onToggleScreenshot && (
             <button
               type="button"

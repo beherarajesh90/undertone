@@ -494,6 +494,70 @@ button:focus-visible {
   user-select: text;
 }
 
+/* A code answer: prose paragraphs around copyable, monospace blocks. */
+.answer-zone .answer .prose {
+  margin: 0 0 6px;
+}
+
+.answer-zone .code-block {
+  margin: 6px 0 8px;
+  border: 0.5px solid var(--input);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.answer-zone .code-block figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: var(--muted-fg);
+  border-bottom: 0.5px solid var(--input);
+  white-space: normal;
+}
+
+.answer-zone .code-block figcaption button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--muted-fg);
+}
+
+.answer-zone .code-block figcaption button:hover {
+  color: var(--fg);
+  background: rgba(161, 161, 170, 0.2);
+}
+
+.answer-zone .code-block figcaption svg {
+  width: 11px;
+  height: 11px;
+}
+
+.answer-zone .code-block pre {
+  margin: 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  tab-size: 4;
+  user-select: text;
+}
+
+.composer .count {
+  position: absolute;
+  left: 20px;
+  bottom: 14px;
+  font-size: 10.5px;
+  color: var(--muted-fg);
+  pointer-events: none;
+}
+
 .answer-zone .caption {
   display: block;
   margin-bottom: 4px;
