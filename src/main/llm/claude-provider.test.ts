@@ -38,6 +38,15 @@ describe('ClaudeAnswerProvider', () => {
     expect(params?.messages).toHaveLength(1)
   })
 
+  it('allows a longer answer when code is asked for', async () => {
+    const stream = vi.fn<MessageStreamClient['messages']['stream']>(() => fakeStream([]))
+    const provider = new ClaudeAnswerProvider({ client: { messages: { stream } }, model: 'claude-test' })
+    await collect(provider.stream({ question: 'hi', transcript: [] }))
+    await collect(provider.stream({ question: 'hi', transcript: [], modeInstruction: 'code please' }))
+    expect(stream.mock.calls[0]?.[0].max_tokens).toBe(1024)
+    expect(stream.mock.calls[1]?.[0].max_tokens).toBe(4096)
+  })
+
   it('passes an abort signal through to the SDK', async () => {
     const stream = vi.fn<MessageStreamClient['messages']['stream']>(() => fakeStream([]))
     const provider = new ClaudeAnswerProvider({ client: { messages: { stream } }, model: 'claude-test' })

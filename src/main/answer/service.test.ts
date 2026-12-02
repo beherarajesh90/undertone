@@ -82,6 +82,19 @@ describe('createAnswerService', () => {
     expect((provider.stream as ReturnType<typeof vi.fn>).mock.calls[0]?.[0].context).toBe('Backend role at Acme.')
   })
 
+  it('asks for code in the chosen language when code mode is on', async () => {
+    const { service, send, provider } = setup({ state: { screenUse: 'off', codeMode: 'auto', codeLanguage: 'python' } })
+    await service.ask({ requestId: 'r1', question: 'hi' }, send)
+    const request = (provider.stream as ReturnType<typeof vi.fn>).mock.calls[0]?.[0]
+    expect(request.modeInstruction).toContain('```python')
+  })
+
+  it('sends no code instruction when code mode is off', async () => {
+    const { service, send, provider } = setup({ state: { screenUse: 'off', codeMode: 'off' } })
+    await service.ask({ requestId: 'r1', question: 'hi' }, send)
+    expect((provider.stream as ReturnType<typeof vi.fn>).mock.calls[0]?.[0].modeInstruction).toBeUndefined()
+  })
+
   it('answers without a screenshot when capture fails', async () => {
     const { service, sent, send, deps } = setup({
       capture: vi.fn(async () => {

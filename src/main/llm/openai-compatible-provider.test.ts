@@ -59,6 +59,12 @@ describe('OpenAICompatibleProvider', () => {
     expect(user.some((part) => part.type === 'text' && part.text?.includes('what is on screen?'))).toBe(true)
   })
 
+  it('allows a longer answer when code is asked for', async () => {
+    const { provider, fetch } = setup()
+    await collect(provider.stream({ question: 'hi', transcript: [], modeInstruction: 'code please' }))
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).max_tokens).toBe(4096)
+  })
+
   it('uses a fixed system prompt when one is configured', async () => {
     const fetch = vi.fn<FetchLike>(async () => new Response(sse(['data: [DONE]\n\n']), { status: 200 }))
     const provider = new OpenAICompatibleProvider({ fetch, baseUrl: 'https://example.test/v1', apiKey: null, model: 'm', system: 'JUDGE RULES' })

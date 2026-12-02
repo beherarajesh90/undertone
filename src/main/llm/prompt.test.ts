@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TranscriptEntry } from '@shared/state'
-import { buildMessages, formatTranscript, systemPromptFor, MAX_TRANSCRIPT_ENTRIES, MAX_QUESTION_CHARS, MAX_ENTRY_CHARS, SYSTEM_PROMPT } from './prompt'
+import { buildMessages, codeInstruction, formatTranscript, systemPromptFor, CODE_MAX_TOKENS, MAX_TRANSCRIPT_ENTRIES, MAX_QUESTION_CHARS, MAX_ENTRY_CHARS, SYSTEM_PROMPT } from './prompt'
 
 const entry = (patch: Partial<TranscriptEntry>): TranscriptEntry => ({
   id: 'x',
@@ -65,9 +65,17 @@ describe('buildMessages', () => {
     expect(image).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'QUJD' } })
   })
 
-  it('appends a mode instruction to the system prompt', () => {
-    const { system } = buildMessages({ question: 'q', transcript: [], modeInstruction: 'Be brief.' })
-    expect(system.endsWith('Be brief.')).toBe(true)
+  it('puts a mode instruction after the question in the user turn, leaving the system prompt alone', () => {
+    const { system, messages } = buildMessages({ question: 'Reverse a list', transcript: [], modeInstruction: 'Be brief.' })
+    expect(system).toBe(systemPromptFor(undefined))
+    const texts = messages[0]?.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])) ?? []
+    const last = texts.at(-1) ?? ''
+    expect(last.indexOf('Question: Reverse a list')).toBeGreaterThanOrEqual(0)
+    expect(last.indexOf('Be brief.')).toBeGreaterThan(last.indexOf('Question: Reverse a list'))
+  })
+
+  it('keeps a pasted problem of up to 8000 characters', () => {
+    expect(MAX_QUESTION_CHARS).toBe(8000)
   })
 
   it('truncates an oversized question and transcript entries', () => {
@@ -126,5 +134,32 @@ describe('buildMessages', () => {
     const { messages } = buildMessages({ question: '   ', transcript: [] })
     const text = messages[0]?.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n') ?? ''
     expect(text).toContain('What should I say next?')
+  })
+})
+
+describe('codeInstruction', () => {
+  it('asks for nothing when code mode is off', () => {
+    expect(codeInstruction('off', 'java')).toBeNull()
+  })
+
+  it('in auto, asks for code only for coding tasks, in the chosen language and shape', () => {
+    const text = codeInstruction('auto', 'java') ?? ''
+    expect(text).toMatch(/coding task/i)
+    expect(text).toContain('Java')
+    expect(text).toContain('```java')
+    expect(text).toMatch(/complexity/i)
+    expect(text).toMatch(/otherwise/i)
+    expect(text).toMatch(/format.*question.*wins|question.*own format/i)
+  })
+
+  it('in always, treats every question as a coding task', () => {
+    const text = codeInstruction('always', 'python') ?? ''
+    expect(text).toContain('Python')
+    expect(text).toContain('```python')
+    expect(text).not.toMatch(/otherwise/i)
+  })
+
+  it('gives code answers room for a full solution', () => {
+    expect(CODE_MAX_TOKENS).toBe(4096)
   })
 })

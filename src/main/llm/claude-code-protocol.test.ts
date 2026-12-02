@@ -120,3 +120,14 @@ describe('parseStreamLine', () => {
     })
   })
 })
+
+describe('renderPrompt with a mode instruction', () => {
+  it('appends the instruction after the question', () => {
+    const prompt = renderPrompt({ question: 'Reverse a list', transcript: [], modeInstruction: 'Answer in Java.' })
+    expect(prompt.indexOf('Answer in Java.')).toBeGreaterThan(prompt.indexOf('Question: Reverse a list'))
+  })
+
+  it('leaves the turn unchanged without one', () => {
+    expect(renderPrompt({ question: 'Hi', transcript: [] }).endsWith('Question: Hi')).toBe(true)
+  })
+})
