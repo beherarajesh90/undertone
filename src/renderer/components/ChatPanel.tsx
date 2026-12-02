@@ -4,7 +4,9 @@ import type { TranscriptEntry } from '@shared/state'
 import { formatRelative } from '@shared/time'
 import type { ModelProgress, ModelStatus } from '../stt/whisper-provider'
 import type { HistoryEntry } from '../answer/useAnswer'
-import { FOLLOW_UP_LABELS, type FollowUpKind } from '../answer/followup'
+import { CODE_FOLLOW_UPS, FOLLOW_UP_LABELS, SPOKEN_FOLLOW_UPS, type FollowUpKind } from '../answer/followup'
+import { hasCode } from '../answer/code-blocks'
+import type { CodeLanguage, CodeMode } from '@shared/state'
 import { MAX_QUESTION_CHARS } from '@shared/ipc'
 import { AnswerBody } from './AnswerBody'
 
@@ -54,6 +56,12 @@ export interface ChatPanelProps {
   screenshotQueued?: boolean
   /** The user has written meeting context. */
   contextSet?: boolean
+  codeMode?: CodeMode
+  codeLanguage?: CodeLanguage
+  /** Auto, then Always, then Off. */
+  onCycleCodeMode?(): void
+  /** Java or Python. */
+  onToggleCodeLanguage?(): void
   onAsk(question: string): void
   onClear(): void
   /** Throws one transcript line away, such as a mishearing. */
@@ -81,6 +89,9 @@ export interface ChatPanelProps {
   onDismissProfileError?(): void
   onQuit?(): void
 }
+
+const CODE_MODE_LABELS: Record<CodeMode, string> = { auto: 'Auto', always: 'Always', off: 'Off' }
+const CODE_LANGUAGE_LABELS: Record<CodeLanguage, string> = { java: 'Java', python: 'Python' }
 
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
 
@@ -140,6 +151,12 @@ export function ChatPanel(props: ChatPanelProps) {
       ? [{ kind: 'check', label: 'Screenshot with every question', checked: props.screenUse === 'required', onSelect: props.onToggleScreenUse } as const]
       : []),
     ...(props.onToggleInvisible ? [{ kind: 'check', label: 'Hidden from screen share', checked: props.isInvisible ?? false, onSelect: props.onToggleInvisible } as const] : []),
+    ...(props.onCycleCodeMode
+      ? [{ kind: 'action', label: `Code mode: ${CODE_MODE_LABELS[props.codeMode ?? 'auto']}`, title: 'Auto: code for coding questions only. Click to change.', onSelect: props.onCycleCodeMode } as const]
+      : []),
+    ...(props.onToggleCodeLanguage
+      ? [{ kind: 'action', label: `Code language: ${CODE_LANGUAGE_LABELS[props.codeLanguage ?? 'java']}`, title: 'Click to switch between Java and Python.', onSelect: props.onToggleCodeLanguage } as const]
+      : []),
     ...(props.onPickProfile
       ? profileName
         ? [
@@ -201,7 +218,7 @@ export function ChatPanel(props: ChatPanelProps) {
               {shown.text.trim() !== '' && !(isCurrent && status === 'streaming') && (props.onFollowUp || (isCurrent && status === 'done' && props.onRegenerate)) && (
                 <div className="followups">
                   {props.onFollowUp &&
-                    (['shorter', 'detail', 'example'] as const).map((kind) => (
+                    (hasCode(shown.text) ? CODE_FOLLOW_UPS : SPOKEN_FOLLOW_UPS).map((kind) => (
                       <button key={kind} type="button" className="chip" tabIndex={-1} onClick={() => props.onFollowUp?.(kind, { askedAbout: shown.askedAbout, answer: shown.text })}>
                         {FOLLOW_UP_LABELS[kind]}
                       </button>

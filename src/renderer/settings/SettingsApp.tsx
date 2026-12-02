@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { IPC, MAX_CONTEXT_CHARS, type AppInfo, type ProfileInfo, type PublicLlmSettings } from '@shared/ipc'
-import { AccentSchema, type Accent, type AppState, type RendererPatch, type ShortcutKey } from '@shared/state'
+import { AccentSchema, type Accent, type AppState, type CodeLanguage, type CodeMode, type RendererPatch, type ShortcutKey } from '@shared/state'
 import { acceleratorFromKey, formatAccelerator } from '@shared/accelerator'
 import { useAppState } from '../state/useAppState'
 import { Logo } from '../components/Logo'
@@ -63,6 +63,21 @@ function GeneralPage({ state, patch }: { state: AppState; patch: Patch }) {
         onChange={(noFocusWhenInvisible) => void patch({ noFocusWhenInvisible })}
       />
       <Toggle label="Open when I log in" checked={state.openAtLogin} onChange={(openAtLogin) => void patch({ openAtLogin })} />
+      <label className="field">
+        <span>Code mode</span>
+        <select aria-label="Code mode" value={state.codeMode} onChange={(event) => void patch({ codeMode: event.target.value as CodeMode })}>
+          <option value="auto">Auto: code for coding questions only</option>
+          <option value="always">Always: every answer is code</option>
+          <option value="off">Off: spoken answers only</option>
+        </select>
+      </label>
+      <label className="field">
+        <span>Code language</span>
+        <select aria-label="Code language" value={state.codeLanguage} onChange={(event) => void patch({ codeLanguage: event.target.value as CodeLanguage })}>
+          <option value="java">Java</option>
+          <option value="python">Python</option>
+        </select>
+      </label>
       <div className="row">
         <div>Accent colour</div>
         <div className="accents" role="radiogroup" aria-label="Accent colour">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IPC } from '@shared/ipc'
-import { MAX_CHAT_HEIGHT, MAX_CONTROL_WIDTH, MIN_CONTROL_WIDTH, type AppState, type RendererPatch } from '@shared/state'
+import { MAX_CHAT_HEIGHT, MAX_CONTROL_WIDTH, MIN_CONTROL_WIDTH, nextCodeMode, type AppState, type RendererPatch } from '@shared/state'
 import { latestInterviewerText } from '@shared/transcript'
 import { useAppState } from './state/useAppState'
 import { useAnswer } from './answer/useAnswer'
@@ -10,6 +10,7 @@ import { useContentSize } from './layout/useContentSize'
 import { ControlBar } from './components/ControlBar'
 import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel'
 import { FOLLOW_UP_LABELS, followUpQuestion } from './answer/followup'
+import { hasCode } from './answer/code-blocks'
 import { SettingsApp } from './settings/SettingsApp'
 import './styles.css'
 
@@ -85,6 +86,19 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
     void window.ipc.invoke(IPC.profileClear, undefined)
   }, [])
 
+  // Switching the code language rewrites a finished code answer on show; otherwise only the setting changes.
+  const answerNow = useRef({ answer, status, askedAbout })
+  answerNow.current = { answer, status, askedAbout }
+  const languageBefore = useRef(state.codeLanguage)
+  useEffect(() => {
+    if (languageBefore.current === state.codeLanguage) return
+    languageBefore.current = state.codeLanguage
+    const { answer: text, status: shownStatus, askedAbout: about } = answerNow.current
+    if (shownStatus !== 'done' || !hasCode(text)) return
+    const name = state.codeLanguage === 'java' ? 'Java' : 'Python'
+    askAndRemember(followUpQuestion('rewrite', { askedAbout: about, answer: text }, state.codeLanguage), `In ${name}: ${about || text.slice(0, 80)}`)
+  }, [state.codeLanguage, askAndRemember])
+
   useEffect(() => {
     // Release the speech model's GPU/WASM memory when the window goes away.
     const release = () => void disposeSharedWhisperProvider()
@@ -130,13 +144,19 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           onToggleScreenshot={() => window.ipc.send(IPC.screenshotToggle, undefined)}
           onNewSession={() => window.ipc.send(IPC.sessionNew, undefined)}
           contextSet={state.contextSet}
+          codeMode={state.codeMode}
+          codeLanguage={state.codeLanguage}
+          onCycleCodeMode={() => void patch({ codeMode: nextCodeMode(state.codeMode) })}
+          onToggleCodeLanguage={() => void patch({ codeLanguage: state.codeLanguage === 'java' ? 'python' : 'java' })}
           onEditContext={() => window.ipc.send(IPC.openSettings, undefined)}
           onAsk={askAndRemember}
           onClear={clear}
           onDiscardLine={(id) => window.ipc.send(IPC.transcriptDiscard, { id })}
           onRetry={() => askAndRemember(lastQuestion, lastAbout)}
           onRegenerate={() => askAndRemember(lastQuestion, lastAbout)}
-          onFollowUp={(kind, context) => askAndRemember(followUpQuestion(kind, context), `${FOLLOW_UP_LABELS[kind]}: ${context.askedAbout || context.answer.slice(0, 80)}`)}
+          onFollowUp={(kind, context) =>
+            askAndRemember(followUpQuestion(kind, context, state.codeLanguage), `${FOLLOW_UP_LABELS[kind]}: ${context.askedAbout || context.answer.slice(0, 80)}`)
+          }
           onAnswerLine={(text) => askAndRemember(text)}
           onHide={() => window.ipc.send(IPC.toggleChat, undefined)}
           onToggleListening={() => window.ipc.send(IPC.toggleSession, undefined)}
