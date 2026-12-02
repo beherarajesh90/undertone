@@ -9,7 +9,7 @@ const CANDIDATE_MAX_AGE_MS = 90_000
 const MIN_WORDS = 3
 const OPENERS =
   /^(what|why|how|when|where|which|who|whom|whose|can|could|would|will|do|does|did|are|is|were|was|have|has|had|should|shall|may|might|tell me|tell us|walk me|walk us|talk me|talk us|describe|explain|give me|give us|share|say|name|so,? (what|why|how|when|where|which|who|can|could|would|do|does|did|are|is|have|has|should|tell|walk|describe|explain))\b/
-const ASKS = /\b(tell me|tell us|walk me through|walk us through|describe|explain|elaborate|your (thoughts|experience|approach|background)|what about)\b/
+const ASKS = /\b(tell me|tell us|walk me through|walk us through|describe|explain|elaborate|your (thoughts|experience|approach|background)|what about|take a look|have a look|(pasted|put|shared|dropped|sent|posted) (a|the|your) (coding )?(question|problem)|coding (question|problem)|here'?s (a|the|your) (coding )?(question|problem))\b/
 
 /**
  * A cheap guess at whether an interviewer's line asks the user something. Transcripts rarely carry

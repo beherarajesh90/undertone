@@ -60,6 +60,7 @@ export const JUDGE_SYSTEM_PROMPT = [
 const RULES = [
   'Rules:',
   '- A direct question or a stated task for the user is an ask, even a yes/no one.',
+  "- Announcing a problem or question shared in the chat, a doc or on screen ('take a look', 'I've pasted a question') is an ask for the user.",
   '- Demos, storytelling, thinking aloud, and a speaker answering their own question are not asks for the user.',
   '- A reply from a different participant does not close a question that was put to the user.',
   '- Logistics and small talk score low. Granting permission, scoping, deferring or paraphrasing are not asks.',
