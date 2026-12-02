@@ -146,6 +146,7 @@ function ChatScreen({ state, patch }: { state: AppState; patch: Patch }) {
           contextSet={state.contextSet}
           codeMode={state.codeMode}
           codeLanguage={state.codeLanguage}
+          onCopyCode={(text) => window.ipc.send(IPC.clipboardWrite, { text })}
           onCycleCodeMode={() => void patch({ codeMode: nextCodeMode(state.codeMode) })}
           onToggleCodeLanguage={() => void patch({ codeLanguage: state.codeLanguage === 'java' ? 'python' : 'java' })}
           onEditContext={() => window.ipc.send(IPC.openSettings, undefined)}

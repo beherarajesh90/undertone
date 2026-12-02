@@ -62,6 +62,8 @@ export interface ChatPanelProps {
   onCycleCodeMode?(): void
   /** Java or Python. */
   onToggleCodeLanguage?(): void
+  /** Puts one code block on the clipboard. */
+  onCopyCode?(code: string): void
   onAsk(question: string): void
   onClear(): void
   /** Throws one transcript line away, such as a mishearing. */
@@ -213,7 +215,7 @@ export function ChatPanel(props: ChatPanelProps) {
                   <span className="sr-only">Thinking…</span>
                 </p>
               ) : (
-                <AnswerBody text={shown.text} />
+                <AnswerBody text={shown.text} onCopyCode={props.onCopyCode} />
               )}
               {shown.text.trim() !== '' && !(isCurrent && status === 'streaming') && (props.onFollowUp || (isCurrent && status === 'done' && props.onRegenerate)) && (
                 <div className="followups">

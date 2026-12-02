@@ -29,6 +29,7 @@ const SEND_CHANNELS = new Set<string>([
   IPC.openSettings,
   IPC.toggleChat,
   IPC.transcriptDiscard,
+  IPC.clipboardWrite,
   IPC.screenshotToggle,
   IPC.sessionNew,
   IPC.quit,

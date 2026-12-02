@@ -29,6 +29,7 @@ export const IPC = {
   openSettings: 'settings:open',
   toggleChat: 'chat:toggle',
   transcriptDiscard: 'transcript:discard',
+  clipboardWrite: 'clipboard:write',
   screenshotToggle: 'screenshot:toggle',
   sessionNew: 'session:new',
   quit: 'app:quit',

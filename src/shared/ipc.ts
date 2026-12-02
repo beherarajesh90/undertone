@@ -39,6 +39,11 @@ export const MAX_CONTEXT_CHARS = 8000
 export const ContextSetSchema = z.strictObject({ text: z.string().max(MAX_CONTEXT_CHARS) })
 export type ContextSet = z.infer<typeof ContextSetSchema>
 
+/** Code from an answer, copied by the main process: the overlay's own clipboard access is refused. */
+export const MAX_CLIPBOARD_CHARS = 64_000
+export const ClipboardWriteSchema = z.strictObject({ text: z.string().max(MAX_CLIPBOARD_CHARS) })
+export type ClipboardWrite = z.infer<typeof ClipboardWriteSchema>
+
 /** Drop one transcript line the user does not want, such as a mishearing. */
 export const TranscriptDiscardSchema = z.strictObject({ id: RequestId })
 export type TranscriptDiscard = z.infer<typeof TranscriptDiscardSchema>
@@ -158,6 +163,7 @@ export interface SendMap {
   [IPC.openSettings]: undefined
   [IPC.toggleChat]: undefined
   [IPC.transcriptDiscard]: TranscriptDiscard
+  [IPC.clipboardWrite]: ClipboardWrite
   [IPC.screenshotToggle]: undefined
   [IPC.sessionNew]: undefined
   [IPC.quit]: undefined

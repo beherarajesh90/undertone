@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  clipboard,
   desktopCapturer,
   dialog,
   globalShortcut,
@@ -29,6 +30,7 @@ import {
   LlmSettingsRequestSchema,
   ShortcutUpdateSchema,
   TranscriptDiscardSchema,
+  ClipboardWriteSchema,
   ContextSetSchema,
   TranscriptOpSchema,
   type EventMap,
@@ -614,6 +616,7 @@ async function main(): Promise<void> {
       if (control && !control.isDestroyed()) manager.setControlPosition(control.getBounds())
     })
     onGuarded(IPC.transcriptDiscard, (payload) => discardLine(TranscriptDiscardSchema.parse(payload).id))
+    onGuarded(IPC.clipboardWrite, (payload) => clipboard.writeText(ClipboardWriteSchema.parse(payload).text))
     onGuarded(IPC.screenshotToggle, () => void screenshotAttachment.toggle())
     onGuarded(IPC.sessionNew, () => startNewSession())
     onGuarded(IPC.openSettings, () => openSettings())
