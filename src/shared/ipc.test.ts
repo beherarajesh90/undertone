@@ -83,6 +83,17 @@ describe('ContextSetSchema', () => {
   })
 })
 
+describe('ClipboardWriteSchema', () => {
+  it('accepts only text, up to the cap', async () => {
+    const { ClipboardWriteSchema, MAX_CLIPBOARD_CHARS } = await import('./ipc')
+    expect(MAX_CLIPBOARD_CHARS).toBe(64_000)
+    expect(ClipboardWriteSchema.parse({ text: 'class A {}' })).toEqual({ text: 'class A {}' })
+    expect(() => ClipboardWriteSchema.parse({ text: 'x'.repeat(MAX_CLIPBOARD_CHARS + 1) })).toThrow()
+    expect(() => ClipboardWriteSchema.parse({ text: 'a', extra: 1 })).toThrow()
+    expect(() => ClipboardWriteSchema.parse({})).toThrow()
+  })
+})
+
 describe('TranscriptDiscardSchema', () => {
   it('accepts only an id', async () => {
     const { TranscriptDiscardSchema } = await import('./ipc')

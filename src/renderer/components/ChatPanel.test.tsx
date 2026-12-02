@@ -486,19 +486,22 @@ describe('ChatPanel code answers', () => {
   const code = 'class Solution {\n    int[] twoSum() { return null; }\n}'
   const codeAnswer = `Use a hash map.\n${fence}java\n${code}\n${fence}\nO(n) time, O(n) space.`
 
-  it('shows code in a block with its language and a copy button that copies only the code', async () => {
-    const writeText = vi.fn(async () => undefined)
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    setup({ answer: codeAnswer, status: 'done' })
+  it('shows code in a block with its language and a copy button that hands over only the code', () => {
+    const onCopyCode = vi.fn()
+    setup({ answer: codeAnswer, status: 'done', onCopyCode })
     const block = document.querySelector('.code-block') as HTMLElement | null
     expect(block).not.toBeNull()
     expect(block?.querySelector('pre code')?.textContent).toBe(code)
     expect(within(block!).getByText('java')).toBeTruthy()
-    await act(async () => {
-      fireEvent.click(within(block!).getByRole('button', { name: /copy code/i }))
-    })
-    expect(writeText).toHaveBeenCalledWith(code)
+    fireEvent.click(within(block!).getByRole('button', { name: /copy code/i }))
+    expect(onCopyCode).toHaveBeenCalledWith(code)
+    expect(within(block!).getByText('Copied')).toBeTruthy()
     expect(screen.getByText(/Use a hash map\./)).toBeTruthy()
+  })
+
+  it('offers no copy button when copying is not wired', () => {
+    setup({ answer: codeAnswer, status: 'done' })
+    expect(screen.queryByRole('button', { name: /copy code/i })).toBeNull()
   })
 
   it('offers code follow-ups on a code answer and spoken ones otherwise', () => {
