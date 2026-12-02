@@ -501,6 +501,31 @@ describe('ChatPanel code answers', () => {
     expect(screen.getByText(/Use a hash map\./)).toBeTruthy()
   })
 
+  it('offers code follow-ups on a code answer and spoken ones otherwise', () => {
+    const onFollowUp = vi.fn()
+    const { rerender, props } = setup({ answer: codeAnswer, status: 'done', askedAbout: 'Two sum', onFollowUp })
+    const region = () => screen.getByRole('region', { name: 'Answer' })
+    expect(within(region()).queryByRole('button', { name: 'Shorter' })).toBeNull()
+    fireEvent.click(within(region()).getByRole('button', { name: 'Optimize' }))
+    fireEvent.click(within(region()).getByRole('button', { name: 'Explain line by line' }))
+    fireEvent.click(within(region()).getByRole('button', { name: 'Edge cases & tests' }))
+    expect(onFollowUp.mock.calls.map((call) => call[0])).toEqual(['optimize', 'explain', 'tests'])
+    rerender(<ChatPanel {...props} answer="A spoken answer." />)
+    expect(within(region()).getByRole('button', { name: 'Shorter' })).toBeTruthy()
+    expect(within(region()).queryByRole('button', { name: 'Optimize' })).toBeNull()
+  })
+
+  it('shows code mode and language in the menu and changes them from there', () => {
+    const onCycleCodeMode = vi.fn()
+    const onToggleCodeLanguage = vi.fn()
+    setup({ codeMode: 'auto', codeLanguage: 'java', onCycleCodeMode, onToggleCodeLanguage })
+    const menu = openMenu()
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Code mode: Auto' }))
+    expect(onCycleCodeMode).toHaveBeenCalledTimes(1)
+    fireEvent.click(within(openMenu()).getByRole('menuitem', { name: 'Code language: Java' }))
+    expect(onToggleCodeLanguage).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps a spoken answer as plain text with no code block', () => {
     setup({ answer: 'I led the migration.', status: 'done' })
     expect(document.querySelector('.code-block')).toBeNull()

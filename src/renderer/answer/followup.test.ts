@@ -38,6 +38,30 @@ describe('followUpQuestion', () => {
   })
 
   it('has a short button label for each kind', () => {
-    expect(FOLLOW_UP_LABELS).toEqual({ shorter: 'Shorter', detail: 'More detail', example: 'Example' })
+    expect(FOLLOW_UP_LABELS).toEqual({
+      shorter: 'Shorter',
+      detail: 'More detail',
+      example: 'Example',
+      optimize: 'Optimize',
+      explain: 'Explain line by line',
+      tests: 'Edge cases & tests',
+      rewrite: 'Rewrite',
+    })
+  })
+})
+
+describe('code follow-ups', () => {
+  const code = { askedAbout: 'Two sum', answer: 'Use a map.\n```java\nclass Solution {}\n```\nO(n).' }
+
+  it('carries the code and asks for something different for each kind', () => {
+    for (const kind of ['optimize', 'explain', 'tests'] as FollowUpKind[]) expect(followUpQuestion(kind, code)).toContain('class Solution {}')
+    expect(followUpQuestion('optimize', code)).toMatch(/faster|less memory/i)
+    expect(followUpQuestion('explain', code)).toMatch(/line by line/i)
+    expect(followUpQuestion('tests', code)).toMatch(/edge cases/i)
+  })
+
+  it('rewrites the solution in the chosen language', () => {
+    expect(followUpQuestion('rewrite', code, 'python')).toMatch(/rewrite this solution in Python/i)
+    expect(followUpQuestion('rewrite', code, 'java')).toMatch(/rewrite this solution in Java/i)
   })
 })

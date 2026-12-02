@@ -44,6 +44,14 @@ describe('SettingsApp', () => {
     await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { accent: 'jade' }))
   })
 
+  it('sets code mode and code language from General', async () => {
+    render(<SettingsApp />)
+    fireEvent.change(await screen.findByRole('combobox', { name: /code mode/i }), { target: { value: 'always' } })
+    await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { codeMode: 'always' }))
+    fireEvent.change(screen.getByRole('combobox', { name: /code language/i }), { target: { value: 'python' } })
+    await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.patchState, { codeLanguage: 'python' }))
+  })
+
   it('shows the current model without its key and saves a new provider', async () => {
     render(<SettingsApp />)
     await goto(/model/i)

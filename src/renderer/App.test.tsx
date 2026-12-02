@@ -89,6 +89,39 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: /general/i })).toBeTruthy()
   })
 
+  describe('switching the code language', () => {
+    const askAndAnswer = async (text: string) => {
+      window.location.hash = '#/chat'
+      render(<App />)
+      const box = await screen.findByRole('textbox')
+      fireEvent.change(box, { target: { value: 'Two sum' } })
+      fireEvent.keyDown(box, { key: 'Enter' })
+      await waitFor(() => expect(ipc.bridge.invoke).toHaveBeenCalledWith(IPC.ask, expect.objectContaining({ question: 'Two sum' })))
+      const call = vi.mocked(ipc.bridge.invoke).mock.calls.find(([channel]) => channel === IPC.ask)
+      const { requestId } = call![1] as { requestId: string }
+      ipc.emit(IPC.answerChunk, { requestId, text })
+      ipc.emit(IPC.answerDone, { requestId })
+      vi.mocked(ipc.bridge.invoke).mockClear()
+    }
+    const asks = () => vi.mocked(ipc.bridge.invoke).mock.calls.filter(([channel]) => channel === IPC.ask)
+
+    it('rewrites a code answer on show in the new language', async () => {
+      await askAndAnswer('Use a map.\n```java\nclass Solution {}\n```')
+      ipc.emit(IPC.stateUpdated, { ...defaultState(), codeLanguage: 'python' })
+      await waitFor(() => expect(asks()).toHaveLength(1))
+      const question = (asks()[0]![1] as { question: string }).question
+      expect(question).toMatch(/rewrite this solution in Python/i)
+      expect(question).toContain('class Solution {}')
+    })
+
+    it('asks nothing when the answer on show has no code', async () => {
+      await askAndAnswer('I led the migration.')
+      ipc.emit(IPC.stateUpdated, { ...defaultState(), codeLanguage: 'python' })
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(asks()).toHaveLength(0)
+    })
+  })
+
   it('shows audio pipeline errors in the chat window', async () => {
     window.location.hash = '#/chat'
     audioError.value = 'Microphone permission denied'
