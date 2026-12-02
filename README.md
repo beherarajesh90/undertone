@@ -38,6 +38,7 @@ If you have used Cluely, you will feel at home: the pill, the panel, the shortcu
 - **Context for a meeting.** Besides your resume, write notes for this meeting or mock interview (the role, the company, the topics) and every answer uses them.
 - **Fresh sessions.** *New session* clears the transcript, the answers and the model's memory of the call, and starts listening again.
 - **Send a screenshot on demand.** Attach a screenshot of your current screen to the next question only.
+- **Code mode for coding rounds.** A coding question gets the approach in a sentence or two, the code in Java (or Python at one keypress) with a Copy button, its complexity, and a few lines to say while you type. Every other question still gets a spoken answer.
 - **Your choice of model.** Claude Code CLI (no key, uses your Claude login, kept warm for one-to-two-second answers), Anthropic API, OpenAI-compatible servers (OpenRouter, Groq, LM Studio, vLLM) or Ollama. Switch from the Settings window; the key never leaves the main process.
 
 ## Install
@@ -105,8 +106,23 @@ The build is unsigned and has no installer or auto-update yet, so Windows SmartS
 | Delete a transcript line | **Delete line** on the line, or `Ctrl+Shift+R` for the latest line |
 | Start a new session | **New session** in the **⋯** menu, or `Ctrl+Alt+N` (works even when idle) |
 | Add meeting context | **Add meeting context** in the **⋯** menu, or Settings, Context |
+| Change code mode (Auto, Always, Off) | **Code mode** in the **⋯** menu, Settings, General, or `Ctrl+Alt+C` |
+| Switch code between Java and Python | **Code language** in the **⋯** menu, Settings, General, or `Ctrl+Alt+L` |
+| Copy code from an answer | **Copy** on the code block |
 
-Settings has seven sections: General (automatic answers, screenshots, invisibility, focus, accent colour, open at login), Model, Profile (resume preview), Context (notes for this meeting), Audio (microphone), Shortcuts (click to record, double-click to reset) and About.
+Settings has seven sections: General (automatic answers, screenshots, invisibility, focus, open at login, code mode and code language, accent colour), Model, Profile (resume preview), Context (notes for this meeting), Audio (microphone), Shortcuts (click to record, double-click to reset) and About.
+
+### Code mode
+
+Code mode is on in **Auto** from the start, so a coding round needs no setup.
+
+- **How a problem reaches it.** Spoken ("implement a linked list"), described aloud, pasted in the meeting chat or a doc (read from the screenshot), or pasted into the question box (up to 8,000 characters). When the interviewer says "I've pasted a question in the chat" or "take a look at the problem", automatic answers treat it as a question and read it from your screen. If a problem appears with nothing said, press `Ctrl+Enter`.
+- **What you get.** One or two sentences on the approach, the code in one block with a **Copy** button, the time and space complexity, and two or three lines to say while you type.
+- **Modes.** *Auto* writes code only for coding questions and answers everything else as usual. *Always* treats every question as a coding task. *Off* gives spoken answers only. `Ctrl+Alt+C` cycles through them.
+- **Language.** Java by default. `Ctrl+Alt+L` switches between Java and Python. If a code answer is on show, it is rewritten in the new language straight away.
+- **Follow-ups.** Under a code answer the chips are **Optimize**, **Explain line by line**, **Edge cases & tests** and **Regenerate**.
+
+The problem on screen is read only while **Screenshot with every question** is on (the default). Code mode does not turn it on for you.
 
 ### Screen share
 
@@ -136,6 +152,8 @@ The answer fills the main area. The transcript is on the right, with interviewer
 | `Ctrl+Alt+Left` / `Right` | Previous or next answer | Listening, panel open |
 | `Ctrl+Arrow keys` | Move the pill | Listening |
 | `Ctrl+Shift+Up` / `Down` | Scroll the answer | Listening, panel open |
+| `Ctrl+Alt+C` | Cycle code mode: Auto, Always, Off | Always |
+| `Ctrl+Alt+L` | Switch code language: Java, Python | Always |
 
 Every shortcut can be changed in Settings, Shortcuts. On macOS, `Ctrl` is `Cmd`.
 
