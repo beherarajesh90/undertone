@@ -480,3 +480,39 @@ describe('ChatPanel', () => {
     expect(screen.queryByRole('button', { name: /delete line/i })).toBeNull()
   })
 })
+
+describe('ChatPanel code answers', () => {
+  const fence = '```'
+  const code = 'class Solution {\n    int[] twoSum() { return null; }\n}'
+  const codeAnswer = `Use a hash map.\n${fence}java\n${code}\n${fence}\nO(n) time, O(n) space.`
+
+  it('shows code in a block with its language and a copy button that copies only the code', async () => {
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    setup({ answer: codeAnswer, status: 'done' })
+    const block = document.querySelector('.code-block') as HTMLElement | null
+    expect(block).not.toBeNull()
+    expect(block?.querySelector('pre code')?.textContent).toBe(code)
+    expect(within(block!).getByText('java')).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(within(block!).getByRole('button', { name: /copy code/i }))
+    })
+    expect(writeText).toHaveBeenCalledWith(code)
+    expect(screen.getByText(/Use a hash map\./)).toBeTruthy()
+  })
+
+  it('keeps a spoken answer as plain text with no code block', () => {
+    setup({ answer: 'I led the migration.', status: 'done' })
+    expect(document.querySelector('.code-block')).toBeNull()
+    expect(screen.getByText('I led the migration.')).toBeTruthy()
+  })
+
+  it('counts characters once a pasted question gets long', () => {
+    setup()
+    const box = screen.getByRole('textbox', { name: /question/i })
+    fireEvent.change(box, { target: { value: 'x'.repeat(100) } })
+    expect(screen.queryByText(/8,000/)).toBeNull()
+    fireEvent.change(box, { target: { value: 'x'.repeat(6001) } })
+    expect(screen.getByText('6,001 / 8,000')).toBeTruthy()
+  })
+})
