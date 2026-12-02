@@ -1,6 +1,7 @@
 import { IPC, type AskRequest, type EventMap } from '@shared/ipc'
 import type { AnswerProvider, Screenshot } from '@shared/providers'
 import type { AppState } from '@shared/state'
+import { codeInstruction } from '../llm/prompt'
 
 export type EventSender = <C extends keyof EventMap>(channel: C, payload: EventMap[C]) => void
 
@@ -59,7 +60,16 @@ export function createAnswerService(deps: AnswerServiceDeps): AnswerService {
         if (!isCurrent()) return
         send(IPC.answerStarted, { requestId, screenshotAttached: screenshot !== undefined })
         // Read the transcript after the capture so the prompt reflects what was said while it ran.
-        const request = { question, transcript: deps.getState().transcript, screenshot, profile: deps.getProfile?.() ?? null, context: deps.getContext?.() ?? null }
+        const state = deps.getState()
+        const modeInstruction = codeInstruction(state.codeMode, state.codeLanguage)
+        const request = {
+          question,
+          transcript: state.transcript,
+          screenshot,
+          profile: deps.getProfile?.() ?? null,
+          context: deps.getContext?.() ?? null,
+          ...(modeInstruction ? { modeInstruction } : {}),
+        }
         for await (const chunk of provider.stream(request, controller.signal)) {
           if (!isCurrent()) break
           send(IPC.answerChunk, { requestId, text: chunk })

@@ -1,9 +1,12 @@
-import type { TranscriptEntry } from '@shared/state'
+import type { CodeLanguage, CodeMode, TranscriptEntry } from '@shared/state'
 import type { AnswerRequest } from '@shared/providers'
+import { MAX_QUESTION_CHARS } from '@shared/ipc'
 import { formatRelative } from '@shared/time'
 
 export const MAX_TRANSCRIPT_ENTRIES = 60
-export const MAX_QUESTION_CHARS = 2000
+export { MAX_QUESTION_CHARS }
+/** Room for a full solution when code is asked for; spoken answers keep the providers' default. */
+export const CODE_MAX_TOKENS = 4096
 export const MAX_ENTRY_CHARS = 4000
 export const MAX_TRANSCRIPT_CHARS = 24000
 const DEFAULT_QUESTION = 'What should I say next?'
@@ -36,6 +39,30 @@ export interface BuiltPrompt {
 }
 
 const speakerLabel = (entry: TranscriptEntry): string => (entry.role === 'them' ? 'Interviewer' : 'Me')
+
+const LANGUAGE_NAMES: Record<CodeLanguage, string> = { java: 'Java', python: 'Python' }
+
+/**
+ * The per-question instruction for code mode, or null when it is off. It travels in the user turn, never
+ * the system prompt: the Claude Code CLI fixes its system prompt when the process starts.
+ */
+export function codeInstruction(mode: CodeMode, language: CodeLanguage): string | null {
+  if (mode === 'off') return null
+  const name = LANGUAGE_NAMES[language]
+  const shape = [
+    `reply in this shape instead of a spoken answer: first, one or two plain sentences on the approach;`,
+    `then the complete solution in ${name} in one fenced code block that starts with \`\`\`${language}, with a class or function signature that fits the problem as stated on screen or in the transcript;`,
+    `then one line with the time and space complexity;`,
+    `then two or three short first-person lines the user can say while typing.`,
+    `The code block is the only markdown allowed.`,
+    `If the question asks for its own format (such as explaining line by line, listing test cases or rewriting existing code), the question's own format wins over this shape.`,
+  ].join(' ')
+  if (mode === 'always') return `Code mode: treat this as a coding task and ${shape}`
+  return [
+    `Code mode: if the question, or a problem shown on screen or described in the transcript, is a coding task (write, implement, fix or optimise code, or solve an algorithm or data-structure problem), ${shape}`,
+    'Decide this for the current question only. Otherwise ignore this instruction and answer as usual.',
+  ].join(' ')
+}
 
 /** The system prompt, with the user's resume or notes and what they wrote about the meeting appended when present. */
 export function systemPromptFor(profile: string | null | undefined, context?: string | null): string {
@@ -73,8 +100,7 @@ export function buildMessages(request: AnswerRequest): BuiltPrompt {
       source: { type: 'base64', media_type: request.screenshot.contentType, data: request.screenshot.dataBase64 },
     })
   }
-  content.push({ type: 'text', text: `Question: ${question}` })
-  const base = systemPromptFor(request.profile, request.context)
-  const system = request.modeInstruction ? `${base}\n\n${request.modeInstruction}` : base
-  return { system, messages: [{ role: 'user', content }] }
+  // The mode instruction rides in the user turn, so it can change per question without touching the system prompt.
+  content.push({ type: 'text', text: request.modeInstruction ? `Question: ${question}\n\n${request.modeInstruction}` : `Question: ${question}` })
+  return { system: systemPromptFor(request.profile, request.context), messages: [{ role: 'user', content }] }
 }

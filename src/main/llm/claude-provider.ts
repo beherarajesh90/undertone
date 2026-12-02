@@ -1,5 +1,5 @@
 import type { AnswerProvider, AnswerRequest } from '@shared/providers'
-import { buildMessages, type UserMessage } from './prompt'
+import { buildMessages, CODE_MAX_TOKENS, type UserMessage } from './prompt'
 
 export interface MessageStreamParams {
   model: string
@@ -48,7 +48,7 @@ export class ClaudeAnswerProvider implements AnswerProvider {
     let events: AsyncIterable<unknown>
     try {
       events = this.options.client.messages.stream(
-        { model: this.options.model, max_tokens: this.options.maxTokens ?? DEFAULT_MAX_TOKENS, system, messages },
+        { model: this.options.model, max_tokens: request.modeInstruction ? Math.max(this.options.maxTokens ?? DEFAULT_MAX_TOKENS, CODE_MAX_TOKENS) : (this.options.maxTokens ?? DEFAULT_MAX_TOKENS), system, messages },
         { signal },
       )
     } catch (error) {

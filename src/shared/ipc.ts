@@ -5,7 +5,8 @@ import { validateBaseUrl } from './base-url'
 
 export { IPC, type IpcChannel } from './ipc-channels'
 
-export const MAX_QUESTION_CHARS = 2000
+/** Long enough for a full coding problem pasted from a chat or a doc. */
+export const MAX_QUESTION_CHARS = 8000
 
 const RequestId = z.string().min(1).max(64)
 

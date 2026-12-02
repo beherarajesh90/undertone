@@ -1,5 +1,5 @@
 import type { AnswerProvider, AnswerRequest } from '@shared/providers'
-import { buildMessages, type ContentBlock } from './prompt'
+import { buildMessages, CODE_MAX_TOKENS, type ContentBlock } from './prompt'
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
 
@@ -57,7 +57,7 @@ export class OpenAICompatibleProvider implements AnswerProvider {
     const body = JSON.stringify({
       model: this.options.model,
       stream: true,
-      max_tokens: this.options.maxTokens ?? DEFAULT_MAX_TOKENS,
+      max_tokens: request.modeInstruction ? Math.max(this.options.maxTokens ?? DEFAULT_MAX_TOKENS, CODE_MAX_TOKENS) : (this.options.maxTokens ?? DEFAULT_MAX_TOKENS),
       messages: [{ role: 'system', content: system }, ...messages.map((m) => ({ role: m.role, content: toParts(m.content) }))],
     })
 

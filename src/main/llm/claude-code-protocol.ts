@@ -52,7 +52,8 @@ export function renderPrompt(request: AnswerRequest, cursor?: PromptCursor): str
   const transcript = formatTranscript(entries)
   const heading = seen >= 0 ? 'Transcript since your last answer (most recent last)' : 'Live transcript (most recent last)'
   const body = transcript || (seen >= 0 ? '(nothing new was said)' : '(no transcript yet)')
-  return `${heading}:\n${body}\n\nQuestion: ${question}`
+  const turn = `${heading}:\n${body}\n\nQuestion: ${question}`
+  return request.modeInstruction ? `${turn}\n\n${request.modeInstruction}` : turn
 }
 
 /** One stream-json user message line, with the screenshot inlined as an image block. */
