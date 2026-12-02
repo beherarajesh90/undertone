@@ -40,6 +40,9 @@ export interface BuiltPrompt {
 
 const speakerLabel = (entry: TranscriptEntry): string => (entry.role === 'them' ? 'Interviewer' : 'Me')
 
+/** Sent once to a long-lived session that was asked for code before, when code mode is off again. */
+export const CODE_OFF_NOTICE = 'Code mode is off now: ignore earlier code-mode instructions and answer as spoken words with no code.'
+
 const LANGUAGE_NAMES: Record<CodeLanguage, string> = { java: 'Java', python: 'Python' }
 
 /**

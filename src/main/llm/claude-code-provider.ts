@@ -1,6 +1,6 @@
 import { spawn as nodeSpawn } from 'node:child_process'
 import type { AnswerProvider, AnswerRequest } from '@shared/providers'
-import { systemPromptFor } from './prompt'
+import { CODE_OFF_NOTICE, systemPromptFor } from './prompt'
 import {
   buildClaudeCodeArgs,
   childEnvironment,
@@ -49,6 +49,8 @@ interface Session {
   turns: number
   /** Last transcript entry the model has already seen, so later turns send only what is new. */
   lastSentId: string | null
+  /** A code-mode instruction went to this process and code mode has not been switched off since. */
+  codeAsked: boolean
   events: QueueEvent[]
   wake: (() => void) | null
   stderr: string
@@ -84,7 +86,11 @@ export class ClaudeCodeProvider implements AnswerProvider {
     // Anything left from an earlier turn (a late result after an error) must not be read as this answer.
     session.events.length = 0
 
-    const text = renderPrompt(request, { afterId: session.lastSentId })
+    // The process remembers earlier code instructions, so it is told once when code mode is off again.
+    const offNotice = session.codeAsked && !request.modeInstruction
+    session.codeAsked = !!request.modeInstruction
+    const prompt = renderPrompt(request, { afterId: session.lastSentId })
+    const text = offNotice ? `${prompt}\n\n${CODE_OFF_NOTICE}` : prompt
     session.lastSentId = lastFinishedId(request) ?? session.lastSentId
     const onAbort = () => this.dropSession(session)
     signal?.addEventListener('abort', onAbort, { once: true })
@@ -156,7 +162,7 @@ export class ClaudeCodeProvider implements AnswerProvider {
   private spawnSession(system: string): Session {
     const spawnImpl = this.options.spawn ?? defaultSpawn
     const child = spawnImpl(this.options.command ?? 'claude', buildClaudeCodeArgs({ model: this.options.model, system }), { cwd: this.options.cwd })
-    const session: Session = { child, system, turns: 0, lastSentId: null, events: [], wake: null, stderr: '', closed: false }
+    const session: Session = { child, system, turns: 0, lastSentId: null, codeAsked: false, events: [], wake: null, stderr: '', closed: false }
     const push = (event: QueueEvent) => {
       session.events.push(event)
       session.wake?.()
