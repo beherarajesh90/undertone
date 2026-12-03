@@ -87,6 +87,8 @@ The build is unsigned and has no installer or auto-update yet, so Windows SmartS
 
 ## Using it
 
+For a step-by-step walkthrough (setup before a call, a full interview, coding rounds, platform support and troubleshooting), read the [user guide](docs/user-guide.md).
+
 | Action | How |
 |---|---|
 | Start or stop listening | The round button on the pill, the **Start listening** button in the panel, or `Ctrl+Shift+\` |
