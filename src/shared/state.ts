@@ -25,6 +25,7 @@ export const ShortcutsSchema = z.object({
   scrollDown: z.string().default('CommandOrControl+Shift+Down'),
   cycleCodeMode: z.string().default('CommandOrControl+Alt+C'),
   toggleCodeLanguage: z.string().default('CommandOrControl+Alt+L'),
+  quit: z.string().default('CommandOrControl+Alt+Q'),
 })
 
 export type Shortcuts = z.infer<typeof ShortcutsSchema>

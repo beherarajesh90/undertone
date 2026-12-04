@@ -22,6 +22,7 @@ const KEYS: ShortcutKey[] = [
   'scrollDown',
   'cycleCodeMode',
   'toggleCodeLanguage',
+  'quit',
 ]
 
 function setup(overrides: Partial<ShortcutSyncerDeps> = {}) {
@@ -45,7 +46,7 @@ describe('createShortcutSyncer', () => {
   it('registers only the session toggle, new session, visibility and code mode shortcuts when idle', () => {
     const { syncer, registered } = setup()
     syncer.sync(state())
-    expect([...registered.keys()].sort()).toEqual(['CommandOrControl+Alt+C', 'CommandOrControl+Alt+L', 'CommandOrControl+Alt+N', 'CommandOrControl+Shift+\\', 'CommandOrControl+\\'])
+    expect([...registered.keys()].sort()).toEqual(['CommandOrControl+Alt+C', 'CommandOrControl+Alt+L', 'CommandOrControl+Alt+N', 'CommandOrControl+Alt+Q', 'CommandOrControl+Shift+\\', 'CommandOrControl+\\'])
   })
 
   it('registers movement and ask shortcuts as the state allows, and wires them to actions', () => {
@@ -61,7 +62,7 @@ describe('createShortcutSyncer', () => {
     syncer.sync(state({ isListening: true, showChat: true }))
     syncer.sync(state())
     expect(deps.unregister).toHaveBeenCalledWith('CommandOrControl+Enter')
-    expect([...registered.keys()].sort()).toEqual(['CommandOrControl+Alt+C', 'CommandOrControl+Alt+L', 'CommandOrControl+Alt+N', 'CommandOrControl+Shift+\\', 'CommandOrControl+\\'])
+    expect([...registered.keys()].sort()).toEqual(['CommandOrControl+Alt+C', 'CommandOrControl+Alt+L', 'CommandOrControl+Alt+N', 'CommandOrControl+Alt+Q', 'CommandOrControl+Shift+\\', 'CommandOrControl+\\'])
   })
 
   it('logs a failed registration and does not record it as active', () => {
@@ -76,9 +77,9 @@ describe('createShortcutSyncer', () => {
     syncer.sync(state())
     syncer.sync(state({ showChat: true }))
     syncer.sync(state({ showChat: false }))
-    // One try and one log line for each of the five shortcuts an idle app registers, then no more.
-    expect(deps.register).toHaveBeenCalledTimes(5)
-    expect(deps.log.error).toHaveBeenCalledTimes(5)
+    // One try and one log line for each of the six shortcuts an idle app registers, then no more.
+    expect(deps.register).toHaveBeenCalledTimes(6)
+    expect(deps.log.error).toHaveBeenCalledTimes(6)
   })
 
   it('survives an invalid accelerator that makes registration throw', () => {

@@ -437,6 +437,7 @@ const SHORTCUT_LABELS: Record<ShortcutKey, string> = {
   scrollDown: 'Scroll the answer down',
   cycleCodeMode: 'Cycle code mode (Auto, Always, Off)',
   toggleCodeLanguage: 'Switch code language (Java, Python)',
+  quit: 'Quit the app',
 }
 
 function ShortcutsPage({ state }: { state: AppState }) {

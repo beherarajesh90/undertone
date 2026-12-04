@@ -37,6 +37,10 @@ describe('RendererPatchSchema', () => {
     expect(s.shortcuts.toggleCodeLanguage).toBe('CommandOrControl+Alt+L')
   })
 
+  it('defaults a global shortcut to quit the app', () => {
+    expect(defaultState().shortcuts.quit).toBe('CommandOrControl+Alt+Q')
+  })
+
   it('lets the renderer change code mode and language', () => {
     expect(RendererPatchSchema.parse({ codeMode: 'always', codeLanguage: 'python' })).toEqual({ codeMode: 'always', codeLanguage: 'python' })
     expect(() => RendererPatchSchema.parse({ codeMode: 'sometimes' })).toThrow()

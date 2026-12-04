@@ -517,6 +517,7 @@ async function main(): Promise<void> {
     scrollDown: () => broadcast(IPC.chatScroll, { deltaY: SCROLL_STEP_PX }),
     cycleCodeMode: () => store.patch({ codeMode: nextCodeMode(store.get().codeMode) }),
     toggleCodeLanguage: () => store.patch({ codeLanguage: store.get().codeLanguage === 'java' ? 'python' : 'java' }),
+    quit: () => quitApp(),
   }
 
   const shortcuts = createShortcutSyncer({

@@ -23,6 +23,7 @@ export function shortcutsToRegister(state: AppState): ShortcutEnablement {
       scrollDown: false,
       cycleCodeMode: false,
       toggleCodeLanguage: false,
+      quit: false,
     }
   }
   const loaded = state.windowsLoaded
@@ -49,6 +50,8 @@ export function shortcutsToRegister(state: AppState): ShortcutEnablement {
     // Code mode is set before a coding round as often as during one.
     cycleCodeMode: loaded,
     toggleCodeLanguage: loaded,
+    // A way out that works without touching the mouse or finding the menu.
+    quit: loaded,
   }
 }
 

@@ -19,6 +19,7 @@ const KEYS: ShortcutKey[] = [
   'scrollDown',
   'cycleCodeMode',
   'toggleCodeLanguage',
+  'quit',
 ]
 
 export interface ShortcutSyncerDeps {

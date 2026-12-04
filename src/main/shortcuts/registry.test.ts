@@ -63,6 +63,12 @@ describe('shortcutsToRegister', () => {
     expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true })).newSession).toBe(true)
     expect(shortcutsToRegister(state()).newSession).toBe(false)
   })
+  it('registers quit whenever the windows are loaded, but not while recording a shortcut', () => {
+    expect(shortcutsToRegister(state({ windowsLoaded: true })).quit).toBe(true)
+    expect(shortcutsToRegister(state({ windowsLoaded: true, isListening: true, showChat: true })).quit).toBe(true)
+    expect(shortcutsToRegister(state()).quit).toBe(false)
+    expect(shortcutsToRegister(state({ windowsLoaded: true, isRecordingShortcut: true })).quit).toBe(false)
+  })
   it('registers nothing while the user is recording a new shortcut', () => {
     const r = shortcutsToRegister(
       state({ windowsLoaded: true, isListening: true, showChat: true, isRecordingShortcut: true }),
