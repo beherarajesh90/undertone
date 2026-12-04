@@ -6,13 +6,10 @@ import {
   dialog,
   globalShortcut,
   ipcMain,
-  Menu,
-  nativeImage,
   safeStorage,
   screen,
   session,
   shell,
-  Tray,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
 } from 'electron'
@@ -63,8 +60,6 @@ import { createDiscard } from './answer/discard'
 import { createJudge, JUDGE_SYSTEM_PROMPT } from './answer/judge'
 import { loadContext, saveContext } from './profile/context'
 import { extractProfileText, loadProfile, saveProfile, PROFILE_EXTENSIONS, type Profile } from './profile/store'
-import { renderTrayIconPng } from './tray/icon'
-import { trayMenuTemplate } from './tray/menu'
 import { selectLoopbackSource } from './capture/sources'
 import { createSessionReset } from './session/reset'
 import { createScreenshotAttachment } from './capture/attachment'
@@ -717,42 +712,16 @@ async function main(): Promise<void> {
     void provider?.dispose?.()
     void judgeProvider?.dispose?.()
     browserLocator?.dispose()
-    tray?.destroy()
-    tray = null
     manager.dispose()
     app.quit()
     // Belt and braces: if anything keeps the process alive, leave anyway.
     setTimeout(() => app.exit(0), 1500).unref()
   }
 
-  let tray: Tray | null = null
-  function syncTray(state: AppState): void {
-    const icon = nativeImage.createFromBuffer(Buffer.from(renderTrayIconPng({ listening: state.isListening })))
-    if (!tray) {
-      tray = new Tray(icon)
-      tray.setToolTip(APP_NAME)
-      tray.on('click', () => store.patch({ showChat: !store.get().showChat }))
-    } else {
-      tray.setImage(icon)
-    }
-    tray.setContextMenu(
-      Menu.buildFromTemplate(
-        trayMenuTemplate(state, {
-          toggleChat: () => store.patch({ showChat: !store.get().showChat }),
-          toggleInvisible: () => store.patch({ isInvisible: !store.get().isInvisible }),
-          toggleListening,
-          openSettings,
-          quit: quitApp,
-        }),
-      ),
-    )
-  }
-
   let previous = store.get()
   store.subscribe((state) => {
     manager.update(state)
     shortcuts.sync(state)
-    syncTray(state)
     broadcast(IPC.stateUpdated, state)
     watchForQuestions(previous, state)
     // Hidden from screen share when the overlay is, and from our own screenshots always (it may show the resume).
@@ -776,11 +745,7 @@ async function main(): Promise<void> {
   registerIpc()
   manager.update(store.get())
   shortcuts.sync(store.get())
-  syncTray(store.get())
-  app.on('will-quit', () => {
-    shortcuts.dispose()
-    tray?.destroy()
-  })
+  app.on('will-quit', () => shortcuts.dispose())
   app.on('second-instance', () => store.patch({ showChat: true }))
   log.info(`${APP_NAME} ready`)
 }
