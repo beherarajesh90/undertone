@@ -111,6 +111,7 @@ For a step-by-step walkthrough (setup before a call, a full interview, coding ro
 | Change code mode (Auto, Always, Off) | **Code mode** in the **⋯** menu, Settings, General, or `Ctrl+Alt+C` |
 | Switch code between Java and Python | **Code language** in the **⋯** menu, Settings, General, or `Ctrl+Alt+L` |
 | Copy code from an answer | **Copy** on the code block |
+| Quit | The **⋯** menu, or `Ctrl+Alt+Q` |
 
 Settings has seven sections: General (automatic answers, screenshots, invisibility, focus, open at login, code mode and code language, accent colour), Model, Profile (resume preview), Context (notes for this meeting), Audio (microphone), Shortcuts (click to record, double-click to reset) and About.
 
@@ -156,8 +157,25 @@ The answer fills the main area. The transcript is on the right, with interviewer
 | `Ctrl+Shift+Up` / `Down` | Scroll the answer | Listening, panel open |
 | `Ctrl+Alt+C` | Cycle code mode: Auto, Always, Off | Always |
 | `Ctrl+Alt+L` | Switch code language: Java, Python | Always |
+| `Ctrl+Alt+Q` | Quit | Always |
 
 Every shortcut can be changed in Settings, Shortcuts. On macOS, `Ctrl` is `Cmd`.
+
+### Desktop shortcuts
+
+For a double-click launcher and a one-click way to force-quit, without opening a terminal:
+
+```bash
+npm run dist                                                      # builds dist\win-unpacked\Undertone.exe
+powershell -ExecutionPolicy Bypass -File scripts\create-shortcuts.ps1
+```
+
+This adds two files to your Desktop:
+
+- **`Undertone.lnk`** launches `Undertone.exe`. It carries a `Ctrl+Alt+U` hotkey, set by Windows on the shortcut itself, so it starts the app even when Undertone isn't running yet (unlike `Ctrl+Alt+Q`, which is the app's own shortcut and only works while it's already running).
+- **`Exit Undertone.lnk`** force-closes `Undertone.exe` with no window flash. It runs `exit-undertone.vbs`, created alongside it; keep the two together.
+
+Re-run the script after every `npm run dist` only if you move or rename the build output; the shortcuts point at a fixed path and don't need recreating otherwise.
 
 Global shortcuts are first come, first served across the desktop. If another app owns one, the log reports it and that action stays available from the pill.
 

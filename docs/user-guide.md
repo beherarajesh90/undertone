@@ -198,6 +198,7 @@ An API key saved here is encrypted with the operating system's key store and nev
 | `Ctrl+Alt+N` | New session | Always |
 | `Ctrl+Alt+C` | Cycle code mode: Auto, Always, Off | Always |
 | `Ctrl+Alt+L` | Switch code language: Java, Python | Always |
+| `Ctrl+Alt+Q` | Quit the app | Always |
 | `Ctrl+Enter` | Ask "What should I say next?" | Listening, panel open |
 | `Ctrl+R` | Clear the answer | Listening, panel open |
 | `Ctrl+Shift+R` | Delete the latest transcript line | Listening, panel open |
@@ -207,6 +208,25 @@ An API key saved here is encrypted with the operating system's key store and nev
 | `Ctrl+Arrow keys` | Move the pill | Listening |
 
 All shortcuts can be changed in Settings, Shortcuts. On macOS, `Ctrl` is `Cmd`. If another app already owns a shortcut, that action stays available from the pill and the menus.
+
+### Desktop shortcuts: launch and exit without a terminal
+
+After packaging the app (`npm run dist`), run this once from the project root:
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts\create-shortcuts.ps1
+```
+
+It adds two files to your Desktop:
+
+| Shortcut | What it does |
+|---|---|
+| `Undertone.lnk` | Starts `Undertone.exe`. Carries its own Windows hotkey, `Ctrl+Alt+U`, set on the shortcut file itself. Because Windows (not Undertone) owns that hotkey, it works even before the app is running — unlike `Ctrl+Alt+Q`, which only works once Undertone is already up. |
+| `Exit Undertone.lnk` | Force-closes `Undertone.exe`, with no window flashing on screen. Keep `exit-undertone.vbs`, created next to it, in place — the shortcut points at it. |
+
+Double-click either one, or use the hotkey on `Undertone.lnk`. You don't need to re-run the script after every rebuild; only after moving or renaming `dist\win-unpacked`.
+
+
 
 ## 9. Platform support
 
@@ -233,5 +253,6 @@ On Linux, Electron's content-protection flag does nothing, so the overlay shows 
 | A shortcut does nothing | Another app owns it. Record a new one in Settings, Shortcuts. |
 | The pill is off screen | Double-click the pill, or drag it back. With listening on, `Ctrl+Arrow keys` move it. |
 | I can't type in the question box | Turn off **Keep keyboard focus in my current app**. |
+| I don't want to run it from a terminal | Run `npm run dist` once, then `scripts\create-shortcuts.ps1`. See [Desktop shortcuts](#desktop-shortcuts-launch-and-exit-without-a-terminal). |
 | The overlay shows in screen share | You are on Linux, or invisibility is off. Press `Ctrl+\` and re-test. |
 | Claude Code is not found | Set `CLAUDE_CODE_COMMAND` in your real environment to the full path of `claude.exe`. |
